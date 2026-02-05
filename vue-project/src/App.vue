@@ -8,7 +8,10 @@ export default {
       },
       showStatus: 'скрыта',
       isValid: true,
-      isDisabled: true
+      isDisabled: true,
+      // Новые данные для заданий
+      inputText: '',
+      number: 0
     }
   },
   methods: {
@@ -53,6 +56,32 @@ export default {
     
     <p>Легендарная сумка была создана в 1984 году и мгновенно стала иконой моды.</p>
     <p>Каждая Birkin изготавливается вручную одним мастером, что делает ее уникальной.</p>
+    
+    <!-- Раздел с заданиями по двусторонней привязке -->
+    <div class="binding-section">
+      <h2>Обратная связь о сумке Birkin</h2>
+      
+      <!-- Задание 1: Инпут с выводом текста -->
+      <div class="input-group">
+        <label>Введите ваш отзыв:</label>
+        <input v-model="inputText" placeholder="Напишите ваш отзыв о Birkin">
+        <p class="output">Ваш отзыв: {{ inputText }}</p>
+      </div>
+      
+      <!-- Задание 2: Текст в верхнем регистре -->
+      <div class="input-group">
+        <label>Введите отзыв (выводится заглавными):</label>
+        <input v-model="inputText" placeholder="Отзыв будет в ВЕРХНЕМ РЕГИСТРЕ">
+        <p class="output uppercase">Отзыв заглавными: {{ inputText.toUpperCase() }}</p>
+      </div>
+      
+      <!-- Задание 3: Квадрат числа -->
+      <div class="input-group">
+        <label>Введите количество сумок Birkin в коллекции:</label>
+        <input v-model.number="number" type="number" placeholder="Введите число" min="0">
+        <p class="output">Квадрат количества: {{ number * number }}</p>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -72,6 +101,15 @@ h1 {
   font-family: 'Georgia', serif;
   margin-bottom: 30px;
   font-size: 32px;
+}
+
+h2 {
+  color: #a0522d;
+  font-family: 'Georgia', serif;
+  margin-top: 40px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e8d4b2;
 }
 
 p {
@@ -144,5 +182,63 @@ p {
   font-weight: 500;
   color: #8b7355;
   border: 1px solid #e8d4b2 !important;
+}
+
+/* Стили для раздела с двусторонней привязкой */
+.binding-section {
+  margin-top: 40px;
+  padding: 25px;
+  background-color: #fffefb;
+  border-radius: 12px;
+  border: 1px solid #e8d4b2;
+}
+
+.input-group {
+  margin: 25px 0;
+  padding: 20px;
+  background-color: #f9f7f3;
+  border-radius: 10px;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 500;
+  color: #8b7355;
+  font-family: 'Arial', sans-serif;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #d4c5a8;
+  border-radius: 6px;
+  font-size: 16px;
+  font-family: 'Arial', sans-serif;
+  background-color: white;
+  color: #5d4037;
+  box-sizing: border-box;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #a0522d;
+  box-shadow: 0 0 0 2px rgba(160, 82, 45, 0.1);
+}
+
+.output {
+  margin-top: 15px !important;
+  padding: 15px !important;
+  background-color: #f0f9eb !important;
+  border-left: 4px solid #67c23a !important;
+  color: #3c763d !important;
+  font-family: 'Courier New', monospace;
+}
+
+.uppercase {
+  background-color: #e8f4f8 !important;
+  border-left: 4px solid #4682b4 !important;
+  color: #2c3e50 !important;
+  text-transform: uppercase;
 }
 </style>
