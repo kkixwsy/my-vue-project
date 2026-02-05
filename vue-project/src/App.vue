@@ -3,12 +3,20 @@ export default {
   name: 'App',
   data() {
     return {
-      obj: {x: 1, y: 2, z: 3}
+      
+    }
+  },
+  methods: {
+    showDate: function() {
+      const now = new Date();
+      alert('Текущая дата и время: ' + now.toLocaleString());
     }
   }
 }
 </script>
 
 <template>
-  <div>{{ obj.x + obj.y + obj.z }}</div>
+  <div>
+    {{ showDate() }}
+  </div>
 </template>
