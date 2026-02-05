@@ -3,28 +3,31 @@ export default {
   name: 'App',
   data() {
     return {
-      text: 'начальное значение'
+      cost: 100,
+      amount: 3
+    }
+  },
+  computed: {
+    price: function() {
+      return this.cost * this.amount;
     }
   },
   methods: {
-    change1: function() {
-      this.text = 'первое значение';
-    },
-    change2: function() {
-      this.text = 'второе значение';
+    changeCost: function() {
+      this.cost = 150;
     }
   }
 }
 </script>
 
 <template>
-  <!-- Задание 1: Вывод свойства в абзаце -->
-  <p>{{ text }}</p>
-  
-  <!-- Задание 2: Кнопка для изменения текста -->
-  <button @click="change1">Изменить текст</button>
-  
-  <!-- Задание 3: Две кнопки для разных значений -->
-  <button @click="change1">Первый текст</button>
-  <button @click="change2">Второй текст</button>
+  <div>
+    <!-- Вывод данных -->
+    <p>Цена: {{ cost }}</p>
+    <p>Количество: {{ amount }}</p>
+    <p>Общая стоимость: {{ price }}</p>
+    
+    <!-- Кнопка для изменения стоимости -->
+    <button @click="changeCost">Изменить цену на 150</button>
+  </div>
 </template>
