@@ -25,7 +25,25 @@ export default {
       ],
       // Данные для заданий с textarea
       textareaText: '',
-      wordsList: []
+      wordsList: [],
+      // Данные для заданий с radio
+      selectedLanguage: '',
+      selectedCountry: '',
+      availableLanguages: [
+        { id: 'ru', name: 'Русский', greeting: 'Добро пожаловать в мир роскоши Hermès!' },
+        { id: 'en', name: 'Английский', greeting: 'Welcome to the world of Hermès luxury!' },
+        { id: 'fr', name: 'Французский', greeting: 'Bienvenue dans le monde du luxe Hermès!' },
+        { id: 'de', name: 'Немецкий', greeting: 'Willkommen in der Welt des Hermès-Luxus!' },
+        { id: 'es', name: 'Испанский', greeting: '¡Bienvenido al mundo del lujo de Hermès!' },
+        { id: 'it', name: 'Итальянский', greeting: 'Benvenuti nel mondo del lusso Hermès!' }
+      ],
+      availableCountries: [
+        { id: 'france', name: 'Франция', capital: 'Париж', description: 'Родина Hermès, где создаются самые эксклюзивные сумки Birkin.' },
+        { id: 'usa', name: 'США', capital: 'Вашингтон', description: 'Крупнейший рынок для коллекционных сумок Birkin.' },
+        { id: 'japan', name: 'Япония', capital: 'Токио', description: 'Страна с самыми преданными коллекционерами сумок Birkin.' },
+        { id: 'uae', name: 'ОАЭ', capital: 'Абу-Даби', description: 'Центр роскоши на Ближнем Востоке, где Birkin - символ статуса.' },
+        { id: 'china', name: 'Китай', capital: 'Пекин', description: 'Страна с самым быстрорастущим рынком люксовых аксессуаров.' }
+      ]
     }
   },
   methods: {
@@ -51,6 +69,26 @@ export default {
       } else {
         return 'особенностей';
       }
+    },
+    // Метод для получения приветствия на выбранном языке
+    getGreeting: function(langId) {
+      const lang = this.availableLanguages.find(l => l.id === langId);
+      return lang ? lang.greeting : 'Выберите язык для приветствия';
+    },
+    // Метод для получения информации о выбранной стране
+    getCountryInfo: function(countryId) {
+      const country = this.availableCountries.find(c => c.id === countryId);
+      return country || null;
+    },
+    // Метод для получения названия языка по ID
+    getLanguageName: function(langId) {
+      const lang = this.availableLanguages.find(l => l.id === langId);
+      return lang ? lang.name : langId;
+    },
+    // Метод для получения названия страны по ID
+    getCountryName: function(countryId) {
+      const country = this.availableCountries.find(c => c.id === countryId);
+      return country ? country.name : countryId;
     }
   }
 }
@@ -151,6 +189,115 @@ export default {
       </div>
     </div>
     
+    <!-- Задание с радио-кнопками (языки) -->
+    <div class="radio-section">
+      <h2>Международный мир Hermès</h2>
+      
+      <div class="radio-task">
+        <h3>Задание 1: Выбор родного языка</h3>
+        <p>Выберите ваш родной язык для персонализированного приветствия:</p>
+        
+        <div class="radio-group">
+          <div class="radio-item" v-for="lang in availableLanguages" :key="lang.id">
+            <label class="radio-label">
+              <input 
+                type="radio" 
+                v-model="selectedLanguage" 
+                :value="lang.id"
+                name="language"
+              >
+              <span class="radio-custom"></span>
+              {{ lang.name }}
+            </label>
+          </div>
+        </div>
+        
+        <div class="selection-result">
+          <p v-if="selectedLanguage">
+            <strong>Вы выбрали язык:</strong> {{ getLanguageName(selectedLanguage) }}
+          </p>
+          <p v-else class="no-selection-msg">
+            Пожалуйста, выберите ваш родной язык
+          </p>
+        </div>
+        
+        <!-- Задание 2: Приветствие на выбранном языке -->
+        <div class="greeting-section" v-if="selectedLanguage">
+          <h4>Приветствие на выбранном языке:</h4>
+          <div class="greeting-box">
+            <p class="greeting-text">{{ getGreeting(selectedLanguage) }}</p>
+            <p class="language-info">
+              Вы видите приветствие на языке: <strong>{{ getLanguageName(selectedLanguage) }}</strong>
+            </p>
+          </div>
+          
+          <!-- Дополнительно: показываем все приветствия для сравнения -->
+          <div class="all-greetings">
+            <h5>Все доступные приветствия:</h5>
+            <div class="greeting-comparison">
+              <div 
+                v-for="lang in availableLanguages" 
+                :key="lang.id"
+                :class="['greeting-item', { active: selectedLanguage === lang.id }]"
+              >
+                <p class="lang-name">{{ lang.name }}:</p>
+                <p class="greeting">{{ lang.greeting }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Дополнительное задание с радио-кнопками (страны) -->
+      <div class="radio-task">
+        <h3>Задание 2: Выбор страны происхождения клиента</h3>
+        <p>Выберите страну, из которой вы чаще всего покупаете изделия Hermès:</p>
+        
+        <div class="radio-group">
+          <div class="radio-item" v-for="country in availableCountries" :key="country.id">
+            <label class="radio-label">
+              <input 
+                type="radio" 
+                v-model="selectedCountry" 
+                :value="country.id"
+                name="country"
+              >
+              <span class="radio-custom"></span>
+              {{ country.name }}
+            </label>
+          </div>
+        </div>
+        
+        <!-- Информация о выбранной стране -->
+        <div v-if="selectedCountry" class="country-info-section">
+          <div class="country-info-card">
+            <h4>Информация о {{ getCountryName(selectedCountry) }}:</h4>
+            <div class="country-details">
+              <p><strong>Столица:</strong> {{ getCountryInfo(selectedCountry).capital }}</p>
+              <p><strong>Описание:</strong> {{ getCountryInfo(selectedCountry).description }}</p>
+              <p><strong>Статус в мире Hermès:</strong> 
+                <span :class="{
+                  'high-status': selectedCountry === 'france',
+                  'medium-status': ['usa', 'japan'].includes(selectedCountry),
+                  'low-status': ['uae', 'china'].includes(selectedCountry)
+                }">
+                  {{
+                    selectedCountry === 'france' ? 'Ведущий рынок (родина бренда)' :
+                    ['usa', 'japan'].includes(selectedCountry) ? 'Ключевой рынок' :
+                    'Развивающийся рынок'
+                  }}
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <div v-else class="no-selection">
+          <p>Выберите страну, чтобы увидеть информацию о её роли в мире Hermès</p>
+        </div>
+      </div>
+    </div>
+    
     <p :class="styles">
       Эксклюзивная информация о коллекционных сумках Birkin
     </p>
@@ -199,7 +346,7 @@ export default {
   box-shadow: 0 5px 20px rgba(139, 115, 85, 0.1);
 }
 
-h1, h2, h3, h4 {
+h1, h2, h3, h4, h5 {
   color: #8b7355;
   font-family: 'Georgia', serif;
   margin-bottom: 20px;
@@ -227,6 +374,12 @@ h4 {
   color: #8b7355;
   font-size: 18px;
   margin-top: 20px;
+}
+
+h5 {
+  color: #8b7355;
+  font-size: 16px;
+  margin-top: 15px;
 }
 
 p {
@@ -450,6 +603,232 @@ p {
   background-color: transparent !important;
   color: #856404 !important;
   font-style: italic;
+}
+
+/* Стили для раздела с радио-кнопками */
+.radio-section {
+  margin-top: 40px;
+  padding: 25px;
+  background-color: #fffefb;
+  border-radius: 12px;
+  border: 1px solid #e8d4b2;
+}
+
+.radio-task {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: #f9f7f3;
+  border-radius: 10px;
+  border-left: 4px solid #8b7355;
+}
+
+.radio-task p {
+  padding: 10px;
+  margin: 10px 0;
+  background-color: #fffefb;
+}
+
+.radio-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+}
+
+.radio-item {
+  padding: 10px;
+  background-color: #f9f9f9;
+  border-radius: 6px;
+  border: 1px solid #e8d4b2;
+  transition: all 0.3s;
+}
+
+.radio-item:hover {
+  background-color: #f5f0e6;
+  border-color: #a0522d;
+}
+
+.radio-label {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  color: #5d4037;
+  cursor: pointer;
+  position: relative;
+}
+
+.radio-label input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.radio-custom {
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 12px;
+  background-color: white;
+  border: 2px solid #8b7355;
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+
+.radio-label input[type="radio"]:checked ~ .radio-custom {
+  background-color: #a0522d;
+  border-color: #a0522d;
+}
+
+.radio-label input[type="radio"]:checked ~ .radio-custom::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  background-color: white;
+  border-radius: 50%;
+}
+
+.selection-result {
+  padding: 15px;
+  background-color: #f0f9eb;
+  border-radius: 8px;
+  border-left: 4px solid #67c23a;
+  margin: 15px 0;
+}
+
+.selection-result p {
+  background-color: transparent !important;
+  margin: 5px 0 !important;
+  padding: 0 !important;
+  color: #3c763d !important;
+  font-family: 'Arial', sans-serif;
+}
+
+.no-selection-msg {
+  color: #856404 !important;
+  font-style: italic;
+  text-align: center;
+  background-color: #fff3cd !important;
+  padding: 15px !important;
+  margin: 10px 0 !important;
+}
+
+.greeting-section {
+  margin-top: 25px;
+  padding: 20px;
+  background-color: #f5f0e6;
+  border-radius: 10px;
+}
+
+.greeting-box {
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  border-left: 4px solid #a0522d;
+  margin-bottom: 20px;
+}
+
+.greeting-text {
+  font-size: 20px !important;
+  font-weight: bold !important;
+  color: #a0522d !important;
+  text-align: center;
+  font-style: italic;
+}
+
+.language-info {
+  text-align: center;
+  color: #8b7355 !important;
+  font-size: 14px !important;
+  margin-top: 10px !important;
+}
+
+.all-greetings {
+  margin-top: 20px;
+}
+
+.greeting-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.greeting-item {
+  padding: 15px;
+  background-color: white;
+  border-radius: 6px;
+  border: 1px solid #e8d4b2;
+  transition: all 0.3s;
+}
+
+.greeting-item.active {
+  border-color: #a0522d;
+  background-color: #f5f0e6;
+  box-shadow: 0 0 10px rgba(160, 82, 45, 0.2);
+}
+
+.greeting-item .lang-name {
+  font-weight: bold !important;
+  color: #8b7355 !important;
+  margin-bottom: 5px !important;
+  padding: 0 !important;
+}
+
+.greeting-item .greeting {
+  font-size: 14px !important;
+  color: #5d4037 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.country-info-section {
+  margin-top: 25px;
+}
+
+.country-info-card {
+  padding: 25px;
+  background-color: #e3f2fd;
+  border-radius: 10px;
+  border-left: 4px solid #2196f3;
+}
+
+.country-details {
+  padding: 15px;
+  background-color: white;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.country-details p {
+  padding: 8px 0 !important;
+  margin: 5px 0 !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.high-status {
+  color: #a0522d;
+  font-weight: bold;
+}
+
+.medium-status {
+  color: #8b7355;
+  font-weight: bold;
+}
+
+.low-status {
+  color: #5d4037;
+  font-weight: bold;
 }
 
 /* Стили для раздела с textarea */
