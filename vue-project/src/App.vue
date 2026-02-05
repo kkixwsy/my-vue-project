@@ -1,6 +1,11 @@
 <script>
 export default {
-  name: 'App'
+  name: 'App',
+  data() {
+    return {
+      cssClasses: 'highlight shadow rounded'
+    }
+  }
 }
 </script>
 
@@ -11,7 +16,10 @@ export default {
       <p class="highlight">Рожденная в 1984 году, сумка Birkin стала символом вечной роскоши.</p>
       <p>История гласит, что идея родилась во время полета, когда Джейн Биркин пожаловалась на неудобство своей сумки.</p>
       <p class="fact">Каждая Birkin создается одним мастером от начала до конца.</p>
-      <p>Ожидание в листе может достигать нескольких лет, делая ее еще более желанной.</p>
+      
+      <!-- Абзац с динамическими классами из cssClasses -->
+      <p :class="cssClasses">Стоимость сумки Birkin может достигать десятков тысяч долларов, а лист ожидания - нескольких лет.</p>
+      
       <p class="highlight">Это не просто сумка, это инвестиция в искусство.</p>
     </div>
   </div>
@@ -102,5 +110,15 @@ p:hover {
   transform: translateY(-50%);
   color: #4a90e2;
   font-size: 20px;
+}
+
+/* Динамические классы */
+.shadow {
+  box-shadow: 0 6px 20px rgba(139, 115, 85, 0.2) !important;
+}
+
+.rounded {
+  border-radius: 20px !important;
+  border: 2px dashed #8b7355 !important;
 }
 </style>
