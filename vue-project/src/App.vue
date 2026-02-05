@@ -6,7 +6,9 @@ export default {
       styles: {
         hidden: true
       },
-      showStatus: 'скрыта'
+      showStatus: 'скрыта',
+      isValid: true,
+      isDisabled: true
     }
   },
   methods: {
@@ -25,6 +27,11 @@ export default {
     <!-- Инлайн объект с CSS классами -->
     <p :class="{luxury: true, basic: false}">
       Birkin - это роскошный аксессуар, созданный для ценителей изысканного стиля.
+    </p>
+    
+    <!-- Задание: CSS классы через data -->
+    <p :class="{valid: isValid, disabled: isDisabled}">
+      Сумка Birkin: валидный объект коллекционирования с ограниченной доступностью.
     </p>
     
     <!-- Элемент со скрытием -->
@@ -84,6 +91,20 @@ p {
 .basic {
   background-color: #e8f4f8 !important;
   border-left: 4px solid #4682b4 !important;
+}
+
+/* Классы из задания (через data) */
+.valid {
+  background-color: #f0f9eb !important;
+  border-left: 4px solid #67c23a !important;
+  color: #3c763d !important;
+}
+
+.disabled {
+  background-color: #fef0f0 !important;
+  border-left: 4px solid #f56c6c !important;
+  color: #a94442 !important;
+  opacity: 0.8;
 }
 
 /* Класс для скрытия */
