@@ -9,25 +9,23 @@ export default {
       showStatus: 'скрыта',
       isValid: true,
       isDisabled: true,
-      // Новые данные для предыдущих заданий
-      inputText: '',
-      number: 0,
-      // Данные для новых заданий
-      num1: 0,
-      sqrtResult: 0,
-      num2: 0,
-      sumResult: 0,
-      text1: '',
-      text2: '',
-      fio: '',
-      surname: '',
-      name: '',
-      patronymic: '',
+      // Данные для задания с checkbox
+      checked: true,
+      // Данные для задания с checkbox (массив)
+      selectedFeatures: [],
+      availableFeatures: [
+        { id: 'handmade', name: 'Ручная работа мастера' },
+        { id: 'premium', name: 'Премиальные материалы кожи' },
+        { id: 'hardware', name: 'Эксклюзивная фурнитура' },
+        { id: 'locking', name: 'Уникальный механизм замка' },
+        { id: 'lining', name: 'Шелковая подкладка' },
+        { id: 'stamp', name: 'Индивидуальное клеймо' },
+        { id: 'certificate', name: 'Сертификат подлинности' },
+        { id: 'dustbag', name: 'Фирменный мешочек для хранения' }
+      ],
       // Данные для заданий с textarea
       textareaText: '',
-      wordsList: [],
-      // Данные для задания с checkbox
-      checked: true
+      wordsList: []
     }
   },
   methods: {
@@ -35,30 +33,24 @@ export default {
       this.styles.hidden = !this.styles.hidden;
       this.showStatus = this.styles.hidden ? 'скрыта' : 'показана';
     },
-    // Задание 1: Квадратный корень
-    calculateSqrt: function() {
-      this.sqrtResult = Math.sqrt(this.num1);
-    },
-    // Задание 2: Сумма чисел
-    calculateSum: function() {
-      this.sumResult = Number(this.num1) + Number(this.num2);
-    },
-    // Задание 3: Обмен текстом
-    swapTexts: function() {
-      const temp = this.text1;
-      this.text1 = this.text2;
-      this.text2 = temp;
-    },
-    // Задание 4: Разделение ФИО
-    splitFIO: function() {
-      const parts = this.fio.trim().split(' ');
-      if (parts.length >= 1) this.surname = parts[0];
-      if (parts.length >= 2) this.name = parts[1];
-      if (parts.length >= 3) this.patronymic = parts[2];
-    },
     // Задание с textarea: получение массива слов
     getWords: function() {
       this.wordsList = this.textareaText.trim().split(/\s+/).filter(word => word.length > 0);
+    },
+    // Метод для получения названия особенности по ID
+    getFeatureName: function(featureId) {
+      const feature = this.availableFeatures.find(f => f.id === featureId);
+      return feature ? feature.name : featureId;
+    },
+    // Метод для правильного склонения слова "особенность"
+    getWordForm: function(count) {
+      if (count % 10 === 1 && count % 100 !== 11) {
+        return 'особенность';
+      } else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+        return 'особенности';
+      } else {
+        return 'особенностей';
+      }
     }
   }
 }
@@ -80,7 +72,7 @@ export default {
       Эксклюзивная коллекция сумок Birkin доступна только избранным клиентам.
     </p>
     
-    <!-- Задание с checkbox -->
+    <!-- Задание с одиночным checkbox -->
     <div class="checkbox-section">
       <h2>Управление отображением информации</h2>
       
@@ -113,6 +105,52 @@ export default {
       </div>
     </div>
     
+    <!-- Задание с массивом checkbox -->
+    <div class="checkbox-array-section">
+      <h2>Особенности сумки Birkin</h2>
+      
+      <div class="checkbox-array-task">
+        <h3>Задание 1: Выбор особенностей</h3>
+        <p>Выберите особенности, которые вас интересуют в сумке Birkin:</p>
+        
+        <div class="features-checkbox-group">
+          <div class="checkbox-item" v-for="feature in availableFeatures" :key="feature.id">
+            <label class="checkbox-label">
+              <input type="checkbox" v-model="selectedFeatures" :value="feature.id">
+              {{ feature.name }}
+            </label>
+          </div>
+        </div>
+        
+        <div class="checkbox-status">
+          <p>Выбранные особенности (массив): {{ selectedFeatures }}</p>
+          <p>Количество выбранных особенностей: {{ selectedFeatures.length }}</p>
+        </div>
+      </div>
+      
+      <div class="checkbox-array-task">
+        <h3>Задание 2: Список выбранных особенностей</h3>
+        <p>Ваш выбор особенностей сумки Birkin:</p>
+        
+        <div v-if="selectedFeatures.length > 0">
+          <ul class="features-list">
+            <li v-for="featureId in selectedFeatures" :key="featureId">
+              {{ getFeatureName(featureId) }}
+            </li>
+          </ul>
+          
+          <p class="selected-count">
+            Всего выбрано: {{ selectedFeatures.length }} {{ getWordForm(selectedFeatures.length) }}
+          </p>
+        </div>
+        
+        <div v-else class="no-selection">
+          <p>Вы еще не выбрали ни одной особенности.</p>
+          <p>Отметьте особенности, которые вас интересуют, в форме выше.</p>
+        </div>
+      </div>
+    </div>
+    
     <p :class="styles">
       Эксклюзивная информация о коллекционных сумках Birkin
     </p>
@@ -128,10 +166,24 @@ export default {
       <h2>Описание коллекции Birkin</h2>
       
       <div class="textarea-task">
-        <h3>Задание 1: Редактор описания</h3>
+        <h3>Задание: Редактор описания</h3>
         <p>Введите подробное описание сумки Birkin:</p>
         <textarea v-model="textareaText" placeholder="Опишите особенности, материалы и историю сумки..."></textarea>
         <p class="output">Ваше описание: {{ textareaText }}</p>
+        
+        <button @click="getWords" class="toggle-btn" style="width: auto; margin: 15px 0;">
+          Разбить на слова
+        </button>
+        
+        <div v-if="wordsList.length > 0" class="words-section">
+          <h4>Слова в описании:</h4>
+          <ul class="words-list">
+            <li v-for="(word, index) in wordsList" :key="index">
+              {{ word }} ({{ word.length }} символов)
+            </li>
+          </ul>
+          <p class="word-count">Всего слов: {{ wordsList.length }}</p>
+        </div>
       </div>
     </div>
   </div>
@@ -223,8 +275,7 @@ p {
   font-weight: 500;
   transition: background-color 0.3s;
   display: block;
-  width: 200px;
-  margin: 20px auto;
+  margin: 20px 0;
 }
 
 .toggle-btn:hover {
@@ -239,7 +290,7 @@ p {
   border: 1px solid #e8d4b2 !important;
 }
 
-/* Стили для раздела с checkbox */
+/* Стили для раздела с одиночным checkbox */
 .checkbox-section {
   margin-top: 40px;
   padding: 25px;
@@ -310,6 +361,97 @@ p {
   text-align: center;
 }
 
+/* Стили для раздела с массивом checkbox */
+.checkbox-array-section {
+  margin-top: 40px;
+  padding: 25px;
+  background-color: #fffefb;
+  border-radius: 12px;
+  border: 1px solid #e8d4b2;
+}
+
+.checkbox-array-task {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: #f9f7f3;
+  border-radius: 10px;
+  border-left: 4px solid #8b7355;
+}
+
+.checkbox-array-task p {
+  padding: 10px;
+  margin: 10px 0;
+  background-color: #fffefb;
+}
+
+.features-checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+}
+
+.features-checkbox-group .checkbox-item {
+  padding: 10px;
+  background-color: #f9f9f9;
+  border-radius: 6px;
+  border: 1px solid #e8d4b2;
+  transition: all 0.3s;
+}
+
+.features-checkbox-group .checkbox-item:hover {
+  background-color: #f5f0e6;
+  border-color: #a0522d;
+}
+
+.features-list {
+  list-style-type: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+.features-list li {
+  padding: 12px 20px;
+  margin: 8px 0;
+  background-color: white;
+  border-left: 4px solid #a0522d;
+  border-radius: 4px;
+  font-size: 16px;
+  color: #5d4037;
+  box-shadow: 0 2px 5px rgba(139, 115, 85, 0.1);
+  transition: transform 0.2s;
+}
+
+.features-list li:hover {
+  transform: translateX(5px);
+  background-color: #f5f0e6;
+}
+
+.selected-count {
+  background-color: #e3f2fd !important;
+  border-left: 4px solid #2196f3 !important;
+  color: #0d47a1 !important;
+  font-weight: 500;
+  text-align: center;
+}
+
+.no-selection {
+  padding: 25px;
+  background-color: #fff3cd;
+  border-radius: 8px;
+  border-left: 4px solid #ffc107;
+  text-align: center;
+}
+
+.no-selection p {
+  background-color: transparent !important;
+  color: #856404 !important;
+  font-style: italic;
+}
+
 /* Стили для раздела с textarea */
 .textarea-section {
   margin-top: 40px;
@@ -361,5 +503,37 @@ textarea:focus {
   font-family: 'Courier New', monospace;
   margin-top: 15px !important;
   padding: 15px !important;
+}
+
+.words-section {
+  margin-top: 20px;
+  padding: 20px;
+  background-color: #f5f0e6;
+  border-radius: 8px;
+}
+
+.words-list {
+  list-style-type: none;
+  padding: 0;
+  margin: 15px 0;
+}
+
+.words-list li {
+  padding: 10px 15px;
+  margin: 5px 0;
+  background-color: white;
+  border-left: 3px solid #8b7355;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  color: #5d4037;
+}
+
+.word-count {
+  background-color: #e3f2fd !important;
+  border-left: 4px solid #2196f3 !important;
+  color: #0d47a1 !important;
+  font-weight: 500;
+  text-align: center;
+  margin-top: 15px !important;
 }
 </style>
