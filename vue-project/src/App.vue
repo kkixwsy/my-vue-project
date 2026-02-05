@@ -1,19 +1,30 @@
 <script>
 export default {
   name: 'App',
+  data() {
+    return {
+      text: 'начальное значение'
+    }
+  },
   methods: {
-    // Задание 1: Метод для квадрата числа
-    showSquare: function(num) {
-      alert(num * num);
+    change1: function() {
+      this.text = 'первое значение';
+    },
+    change2: function() {
+      this.text = 'второе значение';
     }
   }
 }
 </script>
 
 <template>
-  <div>
-    <!-- Задание 2: Две кнопки -->
-    <button @click="showSquare(2)">Квадрат числа 2</button>
-    <button @click="showSquare(3)">Квадрат числа 3</button>
-  </div>
+  <!-- Задание 1: Вывод свойства в абзаце -->
+  <p>{{ text }}</p>
+  
+  <!-- Задание 2: Кнопка для изменения текста -->
+  <button @click="change1">Изменить текст</button>
+  
+  <!-- Задание 3: Две кнопки для разных значений -->
+  <button @click="change1">Первый текст</button>
+  <button @click="change2">Второй текст</button>
 </template>
