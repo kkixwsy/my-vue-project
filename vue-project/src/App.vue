@@ -3,16 +3,13 @@ export default {
   name: 'App',
   data() {
     return {
-      name: 'john',
-      surn: 'smit'
+      text: 'page',
+      href: 'page.html'
     }
   }
 }
 </script>
 
 <template>
-  <div>
-    <div>{{ name }}</div>
-    <div>{{ surn }}</div>
-  </div>
+  <a :href="href">{{ text }}</a>
 </template>
