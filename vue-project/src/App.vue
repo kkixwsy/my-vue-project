@@ -2,23 +2,18 @@
 export default {
   name: 'App',
   methods: {
-    // Задание 1: Вспомогательный метод
-    getDayName: function(dayNumber) {
-      const days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-      return days[dayNumber];
-    },
-    
-    // Задание 2: Основной метод
-    showCurrentDay: function() {
-      const today = new Date();
-      const dayNumber = today.getDay();
-      const dayName = this.getDayName(dayNumber);
-      alert(dayName);
+    // Задание 1: Метод для квадрата числа
+    showSquare: function(num) {
+      alert(num * num);
     }
   }
 }
 </script>
 
 <template>
-  {{ showCurrentDay() }}
+  <div>
+    <!-- Задание 2: Две кнопки -->
+    <button @click="showSquare(2)">Квадрат числа 2</button>
+    <button @click="showSquare(3)">Квадрат числа 3</button>
+  </div>
 </template>
