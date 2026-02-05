@@ -3,7 +3,11 @@ export default {
   name: 'App',
   data() {
     return {
-      cssClasses: 'highlight shadow rounded'
+      cssClasses: 'highlight shadow rounded',
+      obj: {
+        done: true,
+        selected: false,
+      }
     }
   }
 }
@@ -19,6 +23,9 @@ export default {
       
       <!-- Абзац с динамическими классами из cssClasses -->
       <p :class="cssClasses">Стоимость сумки Birkin может достигать десятков тысяч долларов, а лист ожидания - нескольких лет.</p>
+      
+      <!-- Абзац с классами из объекта obj -->
+      <p :class="obj">Birkin часто считается "выполненной" инвестицией, но не всегда "выбранной" для повседневного использования.</p>
       
       <p class="highlight">Это не просто сумка, это инвестиция в искусство.</p>
     </div>
@@ -120,5 +127,17 @@ p:hover {
 .rounded {
   border-radius: 20px !important;
   border: 2px dashed #8b7355 !important;
+}
+
+/* Классы из объекта */
+.done {
+  background-color: #e8f5e9 !important;
+  border-left: 4px solid #4caf50 !important;
+  color: #2e7d32 !important;
+}
+
+.selected {
+  background-color: #e3f2fd !important;
+  border-left: 4px solid #2196f3 !important;
 }
 </style>
