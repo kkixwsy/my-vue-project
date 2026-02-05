@@ -1,20 +1,20 @@
 <script>
 export default {
   name: 'App',
+  data() {
+    return {
+      num1: 1,
+      num2: 2
+    }
+  },
   methods: {
-    showDate: function() {
-      alert(new Date().toLocaleString());
+    showSum: function() {
+      alert(this.num1 + this.num2);
     }
   }
 }
 </script>
 
 <template>
-  <div>
-    <!-- Задание 1: По клику -->
-    <button @click="showDate">Показать дату (клик)</button>
-    
-    <!-- Задание 2: По наведению -->
-    <button @mouseenter="showDate">Показать дату (наведение)</button>
-  </div>
+  {{ showSum() }}
 </template>
