@@ -2,6 +2,12 @@
 export default {
   name: 'App',
   data() {
+    // Получаем текущую дату
+    const today = new Date();
+    const currentDay = today.getDate();
+    const currentMonth = today.getMonth() + 1; // Месяцы от 0 до 11
+    const currentYear = today.getFullYear();
+    
     return {
       styles: {
         hidden: true
@@ -78,7 +84,45 @@ export default {
         { id: 'limited', name: 'Лимитированная серия', year: 'Ежегодно', description: 'Эксклюзивные модели с уникальным дизайном' },
         { id: 'special', name: 'Специальные выпуски', year: 'По случаю', description: 'Модели, созданные к особым событиям' },
         { id: 'vintage', name: 'Винтажные модели', year: '1980-1990', description: 'Раритетные сумки из архивных коллекций' }
-      ]
+      ],
+      // Данные для новых заданий с select в цикле
+      selectedWeekDay: '',
+      weekDays: [
+        { id: 'mon', name: 'Понедельник', fr: 'Lundi' },
+        { id: 'tue', name: 'Вторник', fr: 'Mardi' },
+        { id: 'wed', name: 'Среда', fr: 'Mercredi' },
+        { id: 'thu', name: 'Четверг', fr: 'Jeudi' },
+        { id: 'fri', name: 'Пятница', fr: 'Vendredi' },
+        { id: 'sat', name: 'Суббота', fr: 'Samedi' },
+        { id: 'sun', name: 'Воскресенье', fr: 'Dimanche' }
+      ],
+      selectedDay: currentDay,
+      selectedMonth: currentMonth,
+      selectedYear: currentYear,
+      // Генерация дней, месяцев и годов
+      days: Array.from({ length: 31 }, (_, i) => i + 1),
+      months: [
+        { id: 1, name: 'Январь', fr: 'Janvier', season: 'Зима' },
+        { id: 2, name: 'Февраль', fr: 'Février', season: 'Зима' },
+        { id: 3, name: 'Март', fr: 'Mars', season: 'Весна' },
+        { id: 4, name: 'Апрель', fr: 'Avril', season: 'Весна' },
+        { id: 5, name: 'Май', fr: 'Mai', season: 'Весна' },
+        { id: 6, name: 'Июнь', fr: 'Juin', season: 'Лето' },
+        { id: 7, name: 'Июль', fr: 'Juillet', season: 'Лето' },
+        { id: 8, name: 'Август', fr: 'Août', season: 'Лето' },
+        { id: 9, name: 'Сентябрь', fr: 'Septembre', season: 'Осень' },
+        { id: 10, name: 'Октябрь', fr: 'Octobre', season: 'Осень' },
+        { id: 11, name: 'Ноябрь', fr: 'Novembre', season: 'Осень' },
+        { id: 12, name: 'Декабрь', fr: 'Décembre', season: 'Зима' }
+      ],
+      years: Array.from({ length: 21 }, (_, i) => currentYear - 10 + i), // 10 лет назад - 10 лет вперед
+      // Данные для даты доставки
+      deliveryDate: {
+        day: currentDay,
+        month: currentMonth,
+        year: currentYear
+      },
+      deliveryEstimate: ''
     }
   },
   methods: {
@@ -144,6 +188,78 @@ export default {
     getCollectionInfo: function(collectionId) {
       const collection = this.collections.find(c => c.id === collectionId);
       return collection || null;
+    },
+    // Метод для получения названия дня недели по ID
+    getWeekDayName: function(dayId) {
+      const day = this.weekDays.find(d => d.id === dayId);
+      return day ? day.name : dayId;
+    },
+    // Метод для получения названия месяца по ID
+    getMonthName: function(monthId) {
+      const month = this.months.find(m => m.id === monthId);
+      return month ? month.name : monthId;
+    },
+    // Метод для получения сезона по месяцу
+    getSeason: function(monthId) {
+      const month = this.months.find(m => m.id === monthId);
+      return month ? month.season : 'Не определен';
+    },
+    // Метод для расчета даты доставки
+    calculateDelivery: function() {
+      const today = new Date();
+      const delivery = new Date(this.deliveryDate.year, this.deliveryDate.month - 1, this.deliveryDate.day);
+      
+      // Расчет времени изготовления в зависимости от выбранных параметров
+      let productionTime = 180; // 6 месяцев по умолчанию
+      
+      if (this.selectedMaterial === 'crocodile') productionTime = 360; // 12 месяцев
+      if (this.selectedMaterial === 'ostrich') productionTime = 300; // 10 месяцев
+      
+      const deliveryDate = new Date(today.getTime() + productionTime * 24 * 60 * 60 * 1000);
+      
+      // Форматирование даты доставки
+      const options = { year: 'numeric', month: 'long', day: 'numeric' };
+      this.deliveryEstimate = deliveryDate.toLocaleDateString('ru-RU', options);
+      
+      return this.deliveryEstimate;
+    },
+    // Метод для получения французского названия дня недели
+    getWeekDayFrench: function(dayId) {
+      const day = this.weekDays.find(d => d.id === dayId);
+      return day ? day.fr : '';
+    },
+    // Метод для получения французского названия месяца
+    getMonthFrench: function(monthId) {
+      const month = this.months.find(m => m.id === monthId);
+      return month ? month.fr : '';
+    }
+  },
+  computed: {
+    // Вычисляемое свойство для форматирования текущей даты
+    formattedCurrentDate() {
+      const today = new Date();
+      const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+      return today.toLocaleDateString('ru-RU', options);
+    },
+    // Вычисляемое свойство для выбранной даты
+    formattedSelectedDate() {
+      const monthName = this.getMonthName(this.selectedMonth);
+      const dayOfWeek = this.getWeekDayName(this.selectedWeekDay);
+      return `${this.selectedDay} ${monthName} ${this.selectedYear} года${dayOfWeek ? ` (${dayOfWeek})` : ''}`;
+    },
+    // Вычисляемое свойство для даты доставки
+    formattedDeliveryDate() {
+      if (!this.deliveryDate.day || !this.deliveryDate.month || !this.deliveryDate.year) {
+        return 'Выберите дату';
+      }
+      const monthName = this.getMonthName(this.deliveryDate.month);
+      return `${this.deliveryDate.day} ${monthName} ${this.deliveryDate.year} года`;
+    },
+    // Вычисляемое свойство для французской даты
+    frenchDate() {
+      const dayFrench = this.getWeekDayFrench(this.selectedWeekDay);
+      const monthFrench = this.getMonthFrench(this.selectedMonth);
+      return `${dayFrench ? dayFrench + ', ' : ''}${this.selectedDay} ${monthFrench} ${this.selectedYear}`;
     }
   }
 }
@@ -511,6 +627,201 @@ export default {
         
         <div v-else class="no-configuration">
           <p>Настройте параметры вашей будущей сумки Birkin</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Новые задания с select в цикле -->
+    <div class="select-loop-section">
+      <h2>Календарь Hermès: планирование покупки</h2>
+      
+      <!-- Задание 1: Дни недели -->
+      <div class="select-loop-task">
+        <h3>Задание 1: Выбор дня недели</h3>
+        <p>Выберите день недели для визита в бутик Hermès:</p>
+        
+        <div class="select-loop-control">
+          <label class="select-loop-label">
+            <span class="label-text">День недели:</span>
+            <select v-model="selectedWeekDay" class="custom-select">
+              <option value="" disabled>Выберите день недели</option>
+              <option v-for="day in weekDays" :key="day.id" :value="day.id">
+                {{ day.name }}
+              </option>
+            </select>
+          </label>
+          
+          <div class="select-loop-status">
+            <p v-if="selectedWeekDay">
+              <strong>Вы выбрали:</strong> {{ getWeekDayName(selectedWeekDay) }}
+            </p>
+            <p v-else class="no-selection-msg">
+              Пожалуйста, выберите день недели
+            </p>
+          </div>
+        </div>
+        
+        <!-- Информация о выбранном дне -->
+        <div v-if="selectedWeekDay" class="day-info-section">
+          <div class="info-card">
+            <h4>Информация о {{ getWeekDayName(selectedWeekDay) }}:</h4>
+            <div class="info-details">
+              <p><strong>Французское название:</strong> {{ getWeekDayFrench(selectedWeekDay) }}</p>
+              <p><strong>Рекомендация по посещению:</strong> 
+                <span :class="{
+                  'best-day': ['tue', 'wed', 'thu'].includes(selectedWeekDay),
+                  'good-day': ['mon', 'fri'].includes(selectedWeekDay),
+                  'weekend': ['sat', 'sun'].includes(selectedWeekDay)
+                }">
+                  {{
+                    ['tue', 'wed', 'thu'].includes(selectedWeekDay) ? 'Лучшие дни для посещения (меньше очередей)' :
+                    ['mon', 'fri'].includes(selectedWeekDay) ? 'Хорошие дни для посещения' :
+                    'Выходные - возможно больше посетителей'
+                  }}
+                </span>
+              </p>
+              <p><strong>График работы бутиков Hermès:</strong> 10:00 - 19:00 (пн-сб), 11:00 - 18:00 (вс)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Задание 2 и 3: Выбор даты -->
+      <div class="select-loop-task">
+        <h3>Задание 2 и 3: Выбор даты планируемой покупки</h3>
+        <p>Выберите дату, когда вы планируете приобрести сумку Birkin:</p>
+        
+        <div class="current-date-info">
+          <p><strong>Сегодняшняя дата:</strong> {{ formattedCurrentDate }}</p>
+          <p><strong>Дата по умолчанию (текущая):</strong> {{ formattedSelectedDate }}</p>
+        </div>
+        
+        <div class="date-selectors">
+          <div class="date-selector-group">
+            <label class="date-selector-label">
+              <span class="label-text">День:</span>
+              <select v-model="selectedDay" class="custom-select date-select">
+                <option v-for="day in days" :key="day" :value="day">
+                  {{ day }}
+                </option>
+              </select>
+            </label>
+          </div>
+          
+          <div class="date-selector-group">
+            <label class="date-selector-label">
+              <span class="label-text">Месяц:</span>
+              <select v-model="selectedMonth" class="custom-select date-select">
+                <option v-for="month in months" :key="month.id" :value="month.id">
+                  {{ month.name }}
+                </option>
+              </select>
+            </label>
+          </div>
+          
+          <div class="date-selector-group">
+            <label class="date-selector-label">
+              <span class="label-text">Год:</span>
+              <select v-model="selectedYear" class="custom-select date-select">
+                <option v-for="year in years" :key="year" :value="year">
+                  {{ year }}
+                </option>
+              </select>
+            </label>
+          </div>
+        </div>
+        
+        <div class="date-result-section">
+          <div class="date-result-card">
+            <h4>Выбранная дата:</h4>
+            <div class="date-details">
+              <p class="selected-date">{{ formattedSelectedDate }}</p>
+              <p><strong>Сезон:</strong> {{ getSeason(selectedMonth) }}</p>
+              <p><strong>Французская дата:</strong> {{ frenchDate }}</p>
+              
+              <!-- Расчетное время доставки -->
+              <div v-if="selectedMaterial" class="delivery-estimate">
+                <p><strong>Расчетное время изготовления:</strong> 
+                  {{
+                    selectedMaterial === 'crocodile' ? '12-24 месяца' :
+                    selectedMaterial === 'ostrich' ? '8-16 месяцев' :
+                    '6-12 месяцев'
+                  }}
+                </p>
+                <p><strong>Примерная дата получения:</strong> 
+                  <button @click="calculateDelivery" class="calculate-btn">
+                    Рассчитать
+                  </button>
+                  <span v-if="deliveryEstimate" class="delivery-date">{{ deliveryEstimate }}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Дополнительное задание: Выбор даты доставки -->
+      <div class="select-loop-task">
+        <h3>Дополнительное задание: Выбор желаемой даты доставки</h3>
+        <p>Выберите дату, к которой вы хотели бы получить вашу сумку Birkin:</p>
+        
+        <div class="delivery-date-selectors">
+          <div class="date-selector-group">
+            <label class="date-selector-label">
+              <span class="label-text">День доставки:</span>
+              <select v-model="deliveryDate.day" class="custom-select date-select">
+                <option v-for="day in days" :key="'delivery-' + day" :value="day">
+                  {{ day }}
+                </option>
+              </select>
+            </label>
+          </div>
+          
+          <div class="date-selector-group">
+            <label class="date-selector-label">
+              <span class="label-text">Месяц доставки:</span>
+              <select v-model="deliveryDate.month" class="custom-select date-select">
+                <option v-for="month in months" :key="'delivery-' + month.id" :value="month.id">
+                  {{ month.name }}
+                </option>
+              </select>
+            </label>
+          </div>
+          
+          <div class="date-selector-group">
+            <label class="date-selector-label">
+              <span class="label-text">Год доставки:</span>
+              <select v-model="deliveryDate.year" class="custom-select date-select">
+                <option v-for="year in years" :key="'delivery-' + year" :value="year">
+                  {{ year }}
+                </option>
+              </select>
+            </label>
+          </div>
+        </div>
+        
+        <div class="delivery-result">
+          <div class="delivery-info-card">
+            <h4>Желаемая дата доставки:</h4>
+            <div class="delivery-details">
+              <p class="delivery-date-text">{{ formattedDeliveryDate }}</p>
+              
+              <!-- Проверка на реалистичность даты -->
+              <div v-if="deliveryDate.year && deliveryDate.month && deliveryDate.day" class="date-validation">
+                <p :class="{
+                  'realistic-date': new Date(deliveryDate.year, deliveryDate.month - 1, deliveryDate.day) > new Date(new Date().getFullYear() + 1, new Date().getMonth(), new Date().getDate()),
+                  'unrealistic-date': new Date(deliveryDate.year, deliveryDate.month - 1, deliveryDate.day) <= new Date(new Date().getFullYear() + 1, new Date().getMonth(), new Date().getDate())
+                }">
+                  <strong>Реалистичность даты:</strong> 
+                  {{
+                    new Date(deliveryDate.year, deliveryDate.month - 1, deliveryDate.day) > new Date(new Date().getFullYear() + 1, new Date().getMonth(), new Date().getDate()) 
+                    ? '✅ Реалистичная дата (учитывая время изготовления)' 
+                    : '❌ Не очень реалистичная дата (слишком скоро)'
+                  }}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1303,6 +1614,232 @@ p {
   background-color: transparent !important;
   color: #856404 !important;
   font-style: italic;
+}
+
+/* Стили для новых заданий с select в цикле */
+.select-loop-section {
+  margin-top: 40px;
+  padding: 25px;
+  background-color: #fffefb;
+  border-radius: 12px;
+  border: 1px solid #e8d4b2;
+}
+
+.select-loop-task {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: #f9f7f3;
+  border-radius: 10px;
+  border-left: 4px solid #8b7355;
+}
+
+.select-loop-task p {
+  padding: 10px;
+  margin: 10px 0;
+  background-color: #fffefb;
+}
+
+.select-loop-control {
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.select-loop-label {
+  display: flex;
+  flex-direction: column;
+  font-size: 18px;
+  font-weight: 500;
+  color: #5d4037;
+  margin-bottom: 15px;
+}
+
+.select-loop-status {
+  margin-top: 15px;
+}
+
+.day-info-section {
+  margin-top: 25px;
+}
+
+.best-day {
+  color: #67c23a;
+  font-weight: bold;
+}
+
+.good-day {
+  color: #e6a23c;
+  font-weight: bold;
+}
+
+.weekend {
+  color: #f56c6c;
+  font-weight: bold;
+}
+
+.current-date-info {
+  padding: 20px;
+  background-color: #e3f2fd;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.current-date-info p {
+  background-color: transparent !important;
+  padding: 5px 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.date-selectors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+}
+
+.delivery-date-selectors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+}
+
+.date-selector-group {
+  margin-bottom: 15px;
+}
+
+.date-selector-label {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  font-weight: 500;
+  color: #5d4037;
+}
+
+.date-select {
+  padding: 10px 12px;
+  font-size: 16px;
+}
+
+.date-result-section {
+  margin-top: 25px;
+}
+
+.date-result-card {
+  padding: 25px;
+  background-color: #f5f0e6;
+  border-radius: 10px;
+  border-left: 4px solid #a0522d;
+}
+
+.date-details {
+  padding: 15px;
+  background-color: white;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.selected-date {
+  font-size: 20px !important;
+  font-weight: bold !important;
+  color: #a0522d !important;
+  text-align: center;
+  padding: 15px !important;
+  background-color: #f0f9eb !important;
+  border-left: 4px solid #67c23a !important;
+}
+
+.delivery-estimate {
+  margin-top: 15px;
+  padding: 15px;
+  background-color: #e3f2fd;
+  border-radius: 8px;
+}
+
+.delivery-estimate p {
+  background-color: transparent !important;
+  padding: 5px 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.calculate-btn {
+  background-color: #a0522d;
+  color: white;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  margin-left: 10px;
+  transition: background-color 0.3s;
+}
+
+.calculate-btn:hover {
+  background-color: #8b4513;
+}
+
+.delivery-date {
+  margin-left: 10px;
+  font-weight: bold;
+  color: #0d47a1;
+}
+
+.delivery-result {
+  margin-top: 25px;
+}
+
+.delivery-info-card {
+  padding: 25px;
+  background-color: #e3f2fd;
+  border-radius: 10px;
+  border-left: 4px solid #2196f3;
+}
+
+.delivery-details {
+  padding: 15px;
+  background-color: white;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.delivery-date-text {
+  font-size: 18px !important;
+  font-weight: bold !important;
+  color: #0d47a1 !important;
+  text-align: center;
+  padding: 15px !important;
+  background-color: white !important;
+  border: 2px solid #2196f3 !important;
+}
+
+.date-validation {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 6px;
+}
+
+.realistic-date {
+  color: #67c23a !important;
+  background-color: #f0f9eb !important;
+  border-left: 4px solid #67c23a !important;
+}
+
+.unrealistic-date {
+  color: #f56c6c !important;
+  background-color: #fef0f0 !important;
+  border-left: 4px solid #f56c6c !important;
 }
 
 /* Стили для раздела с textarea */
