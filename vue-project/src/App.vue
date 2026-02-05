@@ -43,6 +43,41 @@ export default {
         { id: 'japan', name: 'Япония', capital: 'Токио', description: 'Страна с самыми преданными коллекционерами сумок Birkin.' },
         { id: 'uae', name: 'ОАЭ', capital: 'Абу-Даби', description: 'Центр роскоши на Ближнем Востоке, где Birkin - символ статуса.' },
         { id: 'china', name: 'Китай', capital: 'Пекин', description: 'Страна с самым быстрорастущим рынком люксовых аксессуаров.' }
+      ],
+      // Данные для заданий с select
+      selectedCity: '',
+      selectedMaterial: '',
+      selectedSize: '',
+      selectedCollection: '',
+      cities: [
+        { id: 'paris', name: 'Париж', boutiqueCount: 5, description: 'Столица моды и родина Hermès' },
+        { id: 'newyork', name: 'Нью-Йорк', boutiqueCount: 3, description: 'Мировая столица люксовых покупок' },
+        { id: 'tokyo', name: 'Токио', boutiqueCount: 4, description: 'Город с самыми преданными коллекционерами' },
+        { id: 'london', name: 'Лондон', boutiqueCount: 2, description: 'Европейский центр роскошной моды' },
+        { id: 'dubai', name: 'Дубай', boutiqueCount: 2, description: 'Центр ближневосточной роскоши' },
+        { id: 'moscow', name: 'Москва', boutiqueCount: 1, description: 'Столица российского люксового рынка' },
+        { id: 'milan', name: 'Милан', boutiqueCount: 2, description: 'Итальянская столица высокой моды' },
+        { id: 'hongkong', name: 'Гонконг', boutiqueCount: 3, description: 'Азиатский хаб для коллекционеров люкса' }
+      ],
+      materials: [
+        { id: 'crocodile', name: 'Крокодиловая кожа', price: 'от $30,000', rarity: 'Эксклюзивная' },
+        { id: 'ostrich', name: 'Страусовая кожа', price: 'от $25,000', rarity: 'Редкая' },
+        { id: 'calf', name: 'Телячья кожа', price: 'от $12,000', rarity: 'Классическая' },
+        { id: 'lizard', name: 'Кожа ящерицы', price: 'от $20,000', rarity: 'Особая' },
+        { id: 'goat', name: 'Козья кожа', price: 'от $15,000', rarity: 'Традиционная' },
+        { id: 'canvas', name: 'Холст и кожа', price: 'от $10,000', rarity: 'Повседневная' }
+      ],
+      sizes: [
+        { id: '25', name: '25 см', capacity: 'Мини', description: 'Идеально для вечерних мероприятий' },
+        { id: '30', name: '30 см', capacity: 'Маленькая', description: 'Универсальный размер для повседневного использования' },
+        { id: '35', name: '35 см', capacity: 'Средняя', description: 'Самый популярный и практичный размер' },
+        { id: '40', name: '40 см', capacity: 'Большая', description: 'Для тех, кто ценит вместительность' }
+      ],
+      collections: [
+        { id: 'classic', name: 'Классическая коллекция', year: '1984', description: 'Вечные модели в традиционных материалах' },
+        { id: 'limited', name: 'Лимитированная серия', year: 'Ежегодно', description: 'Эксклюзивные модели с уникальным дизайном' },
+        { id: 'special', name: 'Специальные выпуски', year: 'По случаю', description: 'Модели, созданные к особым событиям' },
+        { id: 'vintage', name: 'Винтажные модели', year: '1980-1990', description: 'Раритетные сумки из архивных коллекций' }
       ]
     }
   },
@@ -89,6 +124,26 @@ export default {
     getCountryName: function(countryId) {
       const country = this.availableCountries.find(c => c.id === countryId);
       return country ? country.name : countryId;
+    },
+    // Метод для получения информации о выбранном городе
+    getCityInfo: function(cityId) {
+      const city = this.cities.find(c => c.id === cityId);
+      return city || null;
+    },
+    // Метод для получения информации о выбранном материале
+    getMaterialInfo: function(materialId) {
+      const material = this.materials.find(m => m.id === materialId);
+      return material || null;
+    },
+    // Метод для получения информации о выбранном размере
+    getSizeInfo: function(sizeId) {
+      const size = this.sizes.find(s => s.id === sizeId);
+      return size || null;
+    },
+    // Метод для получения информации о выбранной коллекции
+    getCollectionInfo: function(collectionId) {
+      const collection = this.collections.find(c => c.id === collectionId);
+      return collection || null;
     }
   }
 }
@@ -294,6 +349,168 @@ export default {
         
         <div v-else class="no-selection">
           <p>Выберите страну, чтобы увидеть информацию о её роли в мире Hermès</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Задание с select -->
+    <div class="select-section">
+      <h2>Конфигуратор вашей сумки Birkin</h2>
+      
+      <!-- Задание 1: Выбор города -->
+      <div class="select-task">
+        <h3>Задание 1: Выбор города проживания</h3>
+        <p>В каком городе вы живете? Выберите город из списка:</p>
+        
+        <div class="select-control">
+          <label class="select-label">
+            <span class="label-text">Ваш город:</span>
+            <select v-model="selectedCity" class="custom-select">
+              <option value="" disabled>Выберите город</option>
+              <option v-for="city in cities" :key="city.id" :value="city.id">
+                {{ city.name }}
+              </option>
+            </select>
+          </label>
+          
+          <div class="select-status">
+            <p v-if="selectedCity">
+              <strong>Вы выбрали город:</strong> {{ getCityInfo(selectedCity).name }}
+            </p>
+            <p v-else class="no-selection-msg">
+              Пожалуйста, выберите ваш город
+            </p>
+          </div>
+        </div>
+        
+        <!-- Информация о выбранном городе -->
+        <div v-if="selectedCity" class="city-info-section">
+          <div class="info-card">
+            <h4>Информация о {{ getCityInfo(selectedCity).name }} в мире Hermès:</h4>
+            <div class="info-details">
+              <p><strong>Описание:</strong> {{ getCityInfo(selectedCity).description }}</p>
+              <p><strong>Количество бутиков Hermès:</strong> {{ getCityInfo(selectedCity).boutiqueCount }}</p>
+              <p><strong>Доступность сумок Birkin:</strong> 
+                <span :class="{
+                  'high-availability': ['paris', 'newyork', 'tokyo'].includes(selectedCity),
+                  'medium-availability': ['london', 'dubai', 'hongkong'].includes(selectedCity),
+                  'low-availability': ['moscow', 'milan'].includes(selectedCity)
+                }">
+                  {{
+                    ['paris', 'newyork', 'tokyo'].includes(selectedCity) ? 'Высокая (приоритетный город)' :
+                    ['london', 'dubai', 'hongkong'].includes(selectedCity) ? 'Средняя (ключевой рынок)' :
+                    'Ограниченная (специальные заказы)'
+                  }}
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Дополнительные задания с select -->
+      <div class="select-configuration">
+        <h3>Задание 2: Конфигурация вашей идеальной сумки Birkin</h3>
+        <p>Создайте конфигурацию вашей будущей сумки Birkin:</p>
+        
+        <div class="configuration-form">
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-text">Выберите материал:</span>
+              <select v-model="selectedMaterial" class="custom-select">
+                <option value="" disabled>Выберите материал</option>
+                <option v-for="material in materials" :key="material.id" :value="material.id">
+                  {{ material.name }}
+                </option>
+              </select>
+            </label>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-text">Выберите размер:</span>
+              <select v-model="selectedSize" class="custom-select">
+                <option value="" disabled>Выберите размер</option>
+                <option v-for="size in sizes" :key="size.id" :value="size.id">
+                  {{ size.name }}
+                </option>
+              </select>
+            </label>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-text">Выберите коллекцию:</span>
+              <select v-model="selectedCollection" class="custom-select">
+                <option value="" disabled>Выберите коллекцию</option>
+                <option v-for="collection in collections" :key="collection.id" :value="collection.id">
+                  {{ collection.name }}
+                </option>
+              </select>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Сводка выбранной конфигурации -->
+        <div v-if="selectedMaterial || selectedSize || selectedCollection" class="configuration-summary">
+          <h4>Ваша конфигурация:</h4>
+          
+          <div class="summary-details">
+            <div v-if="selectedMaterial" class="summary-item">
+              <p><strong>Материал:</strong> {{ getMaterialInfo(selectedMaterial).name }}</p>
+              <p class="detail-info">Ценовой диапазон: {{ getMaterialInfo(selectedMaterial).price }}</p>
+              <p class="detail-info">Редкость: {{ getMaterialInfo(selectedMaterial).rarity }}</p>
+            </div>
+            
+            <div v-if="selectedSize" class="summary-item">
+              <p><strong>Размер:</strong> {{ getSizeInfo(selectedSize).name }}</p>
+              <p class="detail-info">Вместимость: {{ getSizeInfo(selectedSize).capacity }}</p>
+              <p class="detail-info">Описание: {{ getSizeInfo(selectedSize).description }}</p>
+            </div>
+            
+            <div v-if="selectedCollection" class="summary-item">
+              <p><strong>Коллекция:</strong> {{ getCollectionInfo(selectedCollection).name }}</p>
+              <p class="detail-info">Год: {{ getCollectionInfo(selectedCollection).year }}</p>
+              <p class="detail-info">Особенности: {{ getCollectionInfo(selectedCollection).description }}</p>
+            </div>
+            
+            <!-- Итоговая информация -->
+            <div v-if="selectedMaterial && selectedSize && selectedCollection" class="total-summary">
+              <div class="total-card">
+                <h5>Итоговая конфигурация:</h5>
+                <p class="total-text">
+                  Вы выбрали сумку Birkin {{ getSizeInfo(selectedSize).name }} 
+                  из {{ getMaterialInfo(selectedMaterial).name.toLowerCase() }} 
+                  из коллекции "{{ getCollectionInfo(selectedCollection).name }}"
+                </p>
+                <p class="total-status">
+                  <span :class="{
+                    'exclusive': getMaterialInfo(selectedMaterial).rarity === 'Эксклюзивная',
+                    'rare': getMaterialInfo(selectedMaterial).rarity === 'Редкая',
+                    'classic': getMaterialInfo(selectedMaterial).rarity === 'Классическая'
+                  }">
+                    {{
+                      getMaterialInfo(selectedMaterial).rarity === 'Эксклюзивная' ? 'Эксклюзивная конфигурация' :
+                      getMaterialInfo(selectedMaterial).rarity === 'Редкая' ? 'Редкая конфигурация' :
+                      'Классическая конфигурация'
+                    }}
+                  </span>
+                </p>
+                <p class="waiting-time">
+                  <strong>Ожидание изготовления:</strong> 
+                  {{
+                    getMaterialInfo(selectedMaterial).rarity === 'Эксклюзивная' ? '12-24 месяца' :
+                    getMaterialInfo(selectedMaterial).rarity === 'Редкая' ? '8-16 месяцев' :
+                    '6-12 месяцев'
+                  }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div v-else class="no-configuration">
+          <p>Настройте параметры вашей будущей сумки Birkin</p>
         </div>
       </div>
     </div>
@@ -829,6 +1046,263 @@ p {
 .low-status {
   color: #5d4037;
   font-weight: bold;
+}
+
+/* Стили для раздела с select */
+.select-section {
+  margin-top: 40px;
+  padding: 25px;
+  background-color: #fffefb;
+  border-radius: 12px;
+  border: 1px solid #e8d4b2;
+}
+
+.select-task {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: #f9f7f3;
+  border-radius: 10px;
+  border-left: 4px solid #8b7355;
+}
+
+.select-task p {
+  padding: 10px;
+  margin: 10px 0;
+  background-color: #fffefb;
+}
+
+.select-control {
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.select-label {
+  display: flex;
+  flex-direction: column;
+  font-size: 18px;
+  font-weight: 500;
+  color: #5d4037;
+  margin-bottom: 15px;
+}
+
+.label-text {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #8b7355;
+}
+
+.custom-select {
+  padding: 12px 15px;
+  border: 1px solid #d4c5a8;
+  border-radius: 6px;
+  font-size: 16px;
+  font-family: 'Arial', sans-serif;
+  background-color: white;
+  color: #5d4037;
+  cursor: pointer;
+  transition: all 0.3s;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b7355' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+.custom-select:focus {
+  outline: none;
+  border-color: #a0522d;
+  box-shadow: 0 0 0 2px rgba(160, 82, 45, 0.1);
+}
+
+.custom-select option {
+  padding: 10px;
+  background-color: white;
+  color: #5d4037;
+}
+
+.select-status {
+  margin-top: 15px;
+}
+
+.select-status p {
+  background-color: #f0f9eb !important;
+  border-left: 4px solid #67c23a !important;
+  color: #3c763d !important;
+  padding: 15px !important;
+  margin: 10px 0 !important;
+}
+
+.city-info-section {
+  margin-top: 25px;
+}
+
+.info-card {
+  padding: 25px;
+  background-color: #f5f0e6;
+  border-radius: 10px;
+  border-left: 4px solid #a0522d;
+}
+
+.info-details {
+  padding: 15px;
+  background-color: white;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.info-details p {
+  padding: 8px 0 !important;
+  margin: 5px 0 !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.high-availability {
+  color: #67c23a;
+  font-weight: bold;
+}
+
+.medium-availability {
+  color: #e6a23c;
+  font-weight: bold;
+}
+
+.low-availability {
+  color: #f56c6c;
+  font-weight: bold;
+}
+
+.select-configuration {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: #f9f7f3;
+  border-radius: 10px;
+  border-left: 4px solid #8b7355;
+}
+
+.configuration-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-label {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  font-weight: 500;
+  color: #5d4037;
+}
+
+.configuration-summary {
+  margin-top: 25px;
+}
+
+.summary-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-top: 15px;
+}
+
+.summary-item {
+  padding: 20px;
+  background-color: #f5f0e6;
+  border-radius: 8px;
+  border-left: 4px solid #8b7355;
+}
+
+.summary-item p {
+  background-color: transparent !important;
+  padding: 5px 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.detail-info {
+  font-size: 14px !important;
+  color: #8b7355 !important;
+  font-style: italic;
+}
+
+.total-summary {
+  grid-column: 1 / -1;
+  margin-top: 20px;
+}
+
+.total-card {
+  padding: 25px;
+  background-color: #e3f2fd;
+  border-radius: 10px;
+  border-left: 4px solid #2196f3;
+}
+
+.total-text {
+  background-color: white !important;
+  padding: 15px !important;
+  border-radius: 6px;
+  font-size: 18px !important;
+  color: #0d47a1 !important;
+}
+
+.total-status {
+  margin-top: 15px !important;
+  text-align: center;
+}
+
+.exclusive {
+  color: #a0522d;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.rare {
+  color: #8b7355;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.classic {
+  color: #5d4037;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.waiting-time {
+  background-color: white !important;
+  padding: 12px !important;
+  border-radius: 6px;
+  text-align: center;
+  margin-top: 15px !important;
+  color: #5d4037 !important;
+}
+
+.no-configuration {
+  padding: 25px;
+  background-color: #fff3cd;
+  border-radius: 8px;
+  border-left: 4px solid #ffc107;
+  text-align: center;
+  margin-top: 20px;
+}
+
+.no-configuration p {
+  background-color: transparent !important;
+  color: #856404 !important;
+  font-style: italic;
 }
 
 /* Стили для раздела с textarea */
