@@ -1,51 +1,106 @@
 <script>
 export default {
-  name: 'App',
-  data() {
-    return {
-      items: ['a', 'b', 'c', 'd', 'e']
-    }
-  },
-  methods: {
-    // Задание 1
-    addItem: function() {
-      this.items.push('новый');
-    },
-    // Задание 2
-    removeFirst: function() {
-      this.items.shift();
-    },
-    // Задание 3
-    removeLast: function() {
-      this.items.pop();
-    },
-    // Задание 4
-    removeSecondLast: function() {
-      if (this.items.length >= 2) {
-        this.items.splice(this.items.length - 2, 1);
-      }
-    },
-    // Задание 5
-    sortItems: function() {
-      this.items.sort();
-    },
-    // Задание 6
-    reverseItems: function() {
-      this.items.reverse();
-    }
-  }
+  name: 'App'
 }
 </script>
 
 <template>
-  <ul>
-    <li v-for="item in items" :key="item">{{ item }}</li>
-  </ul>
-  
-  <button @click="addItem">Добавить в конец</button>
-  <button @click="removeFirst">Удалить первый</button>
-  <button @click="removeLast">Удалить последний</button>
-  <button @click="removeSecondLast">Удалить предпоследний</button>
-  <button @click="sortItems">Сортировать</button>
-  <button @click="reverseItems">Обратный порядок</button>
+  <div class="modern-story">
+    <h1>Birkin: Икона стиля Hermès</h1>
+    <div class="content">
+      <p class="highlight">Рожденная в 1984 году, сумка Birkin стала символом вечной роскоши.</p>
+      <p>История гласит, что идея родилась во время полета, когда Джейн Биркин пожаловалась на неудобство своей сумки.</p>
+      <p class="fact">Каждая Birkin создается одним мастером от начала до конца.</p>
+      <p>Ожидание в листе может достигать нескольких лет, делая ее еще более желанной.</p>
+      <p class="highlight">Это не просто сумка, это инвестиция в искусство.</p>
+    </div>
+  </div>
 </template>
+
+<style>
+.modern-story {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  max-width: 900px;
+  margin: 60px auto;
+  padding: 40px;
+  background: #f8f9fa;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.modern-story::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #000, #8b7355, #000);
+}
+
+h1 {
+  color: #1a1a1a;
+  font-size: 42px;
+  font-weight: 300;
+  letter-spacing: -0.5px;
+  margin-bottom: 40px;
+  text-align: center;
+  position: relative;
+}
+
+h1::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 2px;
+  background: #8b7355;
+  margin: 20px auto;
+}
+
+.content {
+  display: grid;
+  gap: 25px;
+}
+
+p {
+  color: #333;
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 0;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  transition: transform 0.3s, box-shadow 0.3s;
+  border: 1px solid #eee;
+}
+
+p:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.highlight {
+  background: linear-gradient(135deg, #f5f0e6 0%, #e8dfd0 100%);
+  border-left: 4px solid #8b7355;
+  font-weight: 500;
+}
+
+.fact {
+  background: linear-gradient(135deg, #e8f4f8 0%, #d4e7f0 100%);
+  border-left: 4px solid #4a90e2;
+  position: relative;
+  padding-left: 60px;
+}
+
+.fact::before {
+  content: '★';
+  position: absolute;
+  left: 25px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #4a90e2;
+  font-size: 20px;
+}
+</style>
