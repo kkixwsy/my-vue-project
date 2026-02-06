@@ -2415,7 +2415,7 @@ export default {
 }
 
 .explanation h4 {
-  color: #0d47a1;
+  color: #5272a1;
   margin-top: 0;
 }
 
