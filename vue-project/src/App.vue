@@ -1,1887 +1,770 @@
 <script>
+import Employee from './components/Employee.vue'
+
 export default {
   name: 'App',
+  components: {
+    Employee
+  },
   data() {
-    const today = new Date();
-    const currentDay = today.getDate();
-    const currentMonth = today.getMonth() + 1;
-    const currentYear = today.getFullYear();
-    
     return {
-      // ... существующие данные ...
+      appTitle: 'Система управления сотрудниками',
+      companyName: 'TechCorp Inc.',
+      isDarkMode: false,
+      showInstructions: true,
       
-      // НОВЫЕ ДАННЫЕ ДЛЯ УДАЛЕНИЯ ОБЪЕКТОВ ИЗ МАССИВОВ
-      
-      // Массив VIP-клиентов Hermès
-      vipClients: [
+      // Список сотрудников для передачи через пропсы
+      employees: [
         {
           id: 1,
-          name: 'Анна Иванова',
-          email: 'anna@example.com',
-          phone: '+7 (123) 456-7890',
-          status: 'Platinum',
-          totalSpent: 250000,
-          joinDate: '2018-05-15',
-          favoriteModel: 'Birkin 30'
+          name: 'Иван',
+          surname: 'Петров',
+          age: 28,
+          position: 'Frontend Developer',
+          salary: 120000,
+          experience: 5,
+          department: 'Разработка',
+          skills: ['Vue.js', 'React', 'JavaScript', 'TypeScript', 'HTML/CSS']
         },
         {
           id: 2,
-          name: 'Мария Петрова',
-          email: 'maria@example.com',
-          phone: '+7 (234) 567-8901',
-          status: 'Gold',
-          totalSpent: 150000,
-          joinDate: '2019-08-22',
-          favoriteModel: 'Kelly 25'
+          name: 'Мария',
+          surname: 'Сидорова',
+          age: 32,
+          position: 'UI/UX Designer',
+          salary: 90000,
+          experience: 7,
+          department: 'Дизайн',
+          skills: ['Figma', 'Adobe XD', 'Photoshop', 'Illustrator', 'Прототипирование']
         },
         {
           id: 3,
-          name: 'Елена Сидорова',
-          email: 'elena@example.com',
-          phone: '+7 (345) 678-9012',
-          status: 'Silver',
-          totalSpent: 80000,
-          joinDate: '2020-02-10',
-          favoriteModel: 'Constance 18'
+          name: 'Алексей',
+          surname: 'Иванов',
+          age: 35,
+          position: 'Backend Developer',
+          salary: 150000,
+          experience: 10,
+          department: 'Разработка',
+          skills: ['Node.js', 'Python', 'MySQL', 'Docker', 'REST API']
         },
         {
           id: 4,
-          name: 'Ольга Кузнецова',
-          email: 'olga@example.com',
-          phone: '+7 (456) 789-0123',
-          status: 'Platinum',
-          totalSpent: 300000,
-          joinDate: '2017-11-30',
-          favoriteModel: 'Birkin 35'
+          name: 'Елена',
+          surname: 'Кузнецова',
+          age: 24,
+          position: 'Marketing Specialist',
+          salary: 70000,
+          experience: 2,
+          department: 'Маркетинг',
+          skills: ['SMM', 'Контент-маркетинг', 'Аналитика', 'Копирайтинг']
         },
         {
           id: 5,
-          name: 'Татьяна Смирнова',
-          email: 'tatiana@example.com',
-          phone: '+7 (567) 890-1234',
-          status: 'Gold',
-          totalSpent: 120000,
-          joinDate: '2021-01-15',
-          favoriteModel: 'Birkin 25'
+          name: 'Дмитрий',
+          surname: 'Смирнов',
+          age: 42,
+          position: 'Project Manager',
+          salary: 180000,
+          experience: 15,
+          department: 'Управление',
+          skills: ['Agile', 'Scrum', 'Управление командой', 'Планирование']
         }
       ],
       
-      // Массив мастеров Hermès
-      artisans: [
-        {
-          id: 101,
-          name: 'Жан-Пьер Леброн',
-          specialty: 'Кожаные изделия',
-          experience: 25,
-          status: 'Старший мастер',
-          hourlyRate: 150,
-          completedOrders: 420
-        },
-        {
-          id: 102,
-          name: 'Пьер Дюпон',
-          specialty: 'Экзотическая кожа',
-          experience: 18,
-          status: 'Ведущий мастер',
-          hourlyRate: 180,
-          completedOrders: 315
-        },
-        {
-          id: 103,
-          name: 'Люк Мартен',
-          specialty: 'Фурнитура и замки',
-          experience: 12,
-          status: 'Мастер',
-          hourlyRate: 120,
-          completedOrders: 210
-        },
-        {
-          id: 104,
-          name: 'Софи Бернар',
-          specialty: 'Шелковая подкладка',
-          experience: 8,
-          status: 'Младший мастер',
-          hourlyRate: 90,
-          completedOrders: 125
-        }
-      ],
-      
-      // Массив текущих заказов
-      currentOrders: [
-        {
-          id: 1001,
-          clientName: 'Анна Иванова',
-          bagModel: 'Birkin 30 Gold',
-          material: 'Кожа Togo',
-          orderDate: '2024-01-15',
-          status: 'В производстве',
-          estimatedCompletion: '2024-07-15',
-          price: 25000
-        },
-        {
-          id: 1002,
-          clientName: 'Мария Петрова',
-          bagModel: 'Kelly 25 Noir',
-          material: 'Экзотическая кожа',
-          orderDate: '2024-02-10',
-          status: 'В ожидании',
-          estimatedCompletion: '2024-09-10',
-          price: 35000
-        },
-        {
-          id: 1003,
-          clientName: 'Елена Сидорова',
-          bagModel: 'Constance 18 Rouge',
-          material: 'Кожа Epsom',
-          orderDate: '2024-03-05',
-          status: 'Проектирование',
-          estimatedCompletion: '2024-08-05',
-          price: 18000
-        },
-        {
-          id: 1004,
-          clientName: 'Ольга Кузнецова',
-          bagModel: 'Birkin 35 Blue',
-          material: 'Кожа Clemence',
-          orderDate: '2024-01-30',
-          status: 'Завершен',
-          estimatedCompletion: '2024-06-30',
-          price: 28000
-        }
-      ],
-      
-      // Массив бутиков Hermès
-      boutiques: [
-        {
-          id: 201,
-          city: 'Париж',
-          address: '24 Rue du Faubourg Saint-Honoré',
-          manager: 'Изабель Марсо',
-          openingYear: 1837,
-          size: 'Флагманский',
-          monthlyRevenue: 5000000
-        },
-        {
-          id: 202,
-          city: 'Нью-Йорк',
-          address: '691 Madison Avenue',
-          manager: 'Роберт Смит',
-          openingYear: 1978,
-          size: 'Крупный',
-          monthlyRevenue: 3500000
-        },
-        {
-          id: 203,
-          city: 'Токио',
-          address: '5-4-30 Minami-Aoyama',
-          manager: 'Юки Танака',
-          openingYear: 1985,
-          size: 'Средний',
-          monthlyRevenue: 2800000
-        },
-        {
-          id: 204,
-          city: 'Москва',
-          address: 'ул. Тверская, 10',
-          manager: 'Алексей Волков',
-          openingYear: 2005,
-          size: 'Малый',
-          monthlyRevenue: 1500000
-        }
-      ],
-      
-      // Новые данные для добавления
-      newClient: {
+      // Данные для добавления нового сотрудника
+      newEmployee: {
         name: '',
-        email: '',
-        phone: '',
-        status: 'Silver',
-        favoriteModel: 'Birkin 25'
+        surname: '',
+        age: 25,
+        position: 'Junior Developer',
+        salary: 50000,
+        experience: 1,
+        department: 'Разработка',
+        skills: []
       },
       
-      newArtisan: {
-        name: '',
-        specialty: 'Кожаные изделия',
-        experience: 5,
-        status: 'Младший мастер',
-        hourlyRate: 80
-      },
+      departments: [
+        { id: 1, name: 'Разработка', color: '#3B82F6' },
+        { id: 2, name: 'Дизайн', color: '#8B5CF6' },
+        { id: 3, name: 'Маркетинг', color: '#10B981' },
+        { id: 4, name: 'Продажи', color: '#F59E0B' },
+        { id: 5, name: 'Управление', color: '#EF4444' }
+      ],
       
-      newOrder: {
-        clientName: '',
-        bagModel: '',
-        material: 'Кожа Togo',
-        status: 'В ожидании'
-      },
-      
-      newBoutique: {
-        city: '',
-        address: '',
-        manager: '',
-        openingYear: new Date().getFullYear(),
-        size: 'Малый'
-      },
-      
-      // Фильтры и поиск
-      searchQuery: '',
-      selectedStatus: 'all',
-      sortBy: 'name',
-      sortOrder: 'asc',
-      
-      // Выбранные элементы для массового удаления
-      selectedClients: [],
-      selectedArtisans: [],
-      selectedOrders: [],
-      selectedBoutiques: [],
-      
-      // История удалений объектов
-      objectRemovalHistory: [],
-      
-      // Статистика
-      objectStats: {
-        totalClients: 5,
-        totalArtisans: 4,
-        totalOrders: 4,
-        totalBoutiques: 4,
-        totalRemoved: 0
-      }
+      positions: [
+        'Junior Developer',
+        'Frontend Developer',
+        'Backend Developer',
+        'Fullstack Developer',
+        'UI/UX Designer',
+        'Marketing Specialist',
+        'Project Manager',
+        'Team Lead',
+        'HR Manager',
+        'Accountant'
+      ]
     }
   },
   methods: {
-    // ... существующие методы ...
+    toggleDarkMode() {
+      this.isDarkMode = !this.isDarkMode
+    },
+    toggleInstructions() {
+      this.showInstructions = !this.showInstructions
+    },
     
-    // НОВЫЕ МЕТОДЫ ДЛЯ УДАЛЕНИЯ ОБЪЕКТОВ ИЗ МАССИВОВ
+    // Обработчики событий от компонента Employee
+    handleSalaryIncrease(employeeId, amount) {
+      const employee = this.employees.find(emp => emp.id === employeeId)
+      if (employee) {
+        employee.salary += amount
+        console.log(`Зарплата сотрудника ${employee.name} увеличена на ${amount} руб.`)
+      }
+    },
     
-    // Удаление клиента по ID
-    removeClient: function(id) {
-      const client = this.vipClients.find(c => c.id === id);
-      if (!client) return;
-      
-      if (confirm(`Удалить клиента "${client.name}"? Эта операция необратима.`)) {
-        // Используем filter для создания нового массива без удаленного элемента
-        this.vipClients = this.vipClients.filter(client => client.id !== id);
+    handleSkillsUpdate(employeeId, updatedSkills) {
+      const employee = this.employees.find(emp => emp.id === employeeId)
+      if (employee) {
+        employee.skills = updatedSkills
+        console.log(`Навыки сотрудника ${employee.name} обновлены`)
+      }
+    },
+    
+    // Добавление нового сотрудника
+    addNewEmployee() {
+      if (this.newEmployee.name.trim() && this.newEmployee.surname.trim()) {
+        const newId = this.employees.length > 0 
+          ? Math.max(...this.employees.map(e => e.id)) + 1 
+          : 1
         
-        // Записываем в историю
-        this.recordObjectRemoval('Клиент', client.name, 'single');
+        this.employees.push({
+          id: newId,
+          name: this.newEmployee.name.trim(),
+          surname: this.newEmployee.surname.trim(),
+          age: this.newEmployee.age,
+          position: this.newEmployee.position,
+          salary: this.newEmployee.salary,
+          experience: this.newEmployee.experience,
+          department: this.newEmployee.department,
+          skills: [...this.newEmployee.skills]
+        })
         
-        // Обновляем статистику
-        this.updateObjectStats();
-        
-        // Удаляем из выбранных
-        const index = this.selectedClients.indexOf(id);
-        if (index !== -1) {
-          this.selectedClients.splice(index, 1);
-        }
-      }
-    },
-    
-    // Удаление мастера по ID
-    removeArtisan: function(id) {
-      const artisan = this.artisans.find(a => a.id === id);
-      if (!artisan) return;
-      
-      if (confirm(`Удалить мастера "${artisan.name}"?`)) {
-        // Альтернативный способ: находим индекс и удаляем через splice
-        const index = this.artisans.findIndex(artisan => artisan.id === id);
-        if (index !== -1) {
-          const removedArtisan = this.artisans[index];
-          this.artisans.splice(index, 1);
-          
-          this.recordObjectRemoval('Мастер', removedArtisan.name, 'single');
-          this.updateObjectStats();
-          
-          // Удаляем из выбранных
-          const selectedIndex = this.selectedArtisans.indexOf(id);
-          if (selectedIndex !== -1) {
-            this.selectedArtisans.splice(selectedIndex, 1);
-          }
-        }
-      }
-    },
-    
-    // Удаление заказа по ID
-    removeOrder: function(id) {
-      const order = this.currentOrders.find(o => o.id === id);
-      if (!order) return;
-      
-      if (confirm(`Отменить заказ #${id} на "${order.bagModel}"?`)) {
-        // Еще один способ: используем for и splice
-        for (let i = 0; i < this.currentOrders.length; i++) {
-          if (this.currentOrders[i].id === id) {
-            const removedOrder = this.currentOrders[i];
-            this.currentOrders.splice(i, 1);
-            
-            this.recordObjectRemoval('Заказ', `#${id} - ${order.bagModel}`, 'single');
-            this.updateObjectStats();
-            
-            // Удаляем из выбранных
-            const selectedIndex = this.selectedOrders.indexOf(id);
-            if (selectedIndex !== -1) {
-              this.selectedOrders.splice(selectedIndex, 1);
-            }
-            break;
-          }
-        }
-      }
-    },
-    
-    // Удаление бутика по ID
-    removeBoutique: function(id) {
-      const boutique = this.boutiques.find(b => b.id === id);
-      if (!boutique) return;
-      
-      if (confirm(`Закрыть бутик в ${boutique.city}?`)) {
-        // Используем filter
-        this.boutiques = this.boutiques.filter(boutique => boutique.id !== id);
-        
-        this.recordObjectRemoval('Бутик', `${boutique.city} - ${boutique.address}`, 'single');
-        this.updateObjectStats();
-        
-        // Удаляем из выбранных
-        const index = this.selectedBoutiques.indexOf(id);
-        if (index !== -1) {
-          this.selectedBoutiques.splice(index, 1);
-        }
-      }
-    },
-    
-    // Массовое удаление клиентов
-    removeSelectedClients: function() {
-      if (this.selectedClients.length === 0) {
-        alert('Выберите клиентов для удаления');
-        return;
-      }
-      
-      const count = this.selectedClients.length;
-      if (!confirm(`Удалить выбранных клиентов (${count} человек)?`)) {
-        return;
-      }
-      
-      // Удаляем в обратном порядке
-      const clientsToRemove = [...this.selectedClients].sort((a, b) => b - a);
-      
-      clientsToRemove.forEach(id => {
-        const client = this.vipClients.find(c => c.id === id);
-        if (client) {
-          this.vipClients = this.vipClients.filter(c => c.id !== id);
-          this.recordObjectRemoval('Клиент', client.name, 'bulk');
-        }
-      });
-      
-      this.selectedClients = [];
-      this.updateObjectStats();
-    },
-    
-    // Массовое удаление мастеров
-    removeSelectedArtisans: function() {
-      if (this.selectedArtisans.length === 0) {
-        alert('Выберите мастеров для удаления');
-        return;
-      }
-      
-      const count = this.selectedArtisans.length;
-      if (!confirm(`Удалить выбранных мастеров (${count} человек)?`)) {
-        return;
-      }
-      
-      // Удаляем через фильтрацию
-      this.artisans = this.artisans.filter(artisan => 
-        !this.selectedArtisans.includes(artisan.id)
-      );
-      
-      // Записываем в историю
-      this.selectedArtisans.forEach(id => {
-        const artisan = this.artisans.find(a => a.id === id);
-        if (artisan) {
-          this.recordObjectRemoval('Мастер', artisan.name, 'bulk');
-        }
-      });
-      
-      this.selectedArtisans = [];
-      this.updateObjectStats();
-    },
-    
-    // Удаление по условию (статус)
-    removeByStatus: function(status) {
-      const clientsToRemove = this.vipClients.filter(client => client.status === status);
-      
-      if (clientsToRemove.length === 0) {
-        alert(`Нет клиентов со статусом "${status}"`);
-        return;
-      }
-      
-      if (!confirm(`Удалить всех клиентов со статусом "${status}" (${clientsToRemove.length} человек)?`)) {
-        return;
-      }
-      
-      // Удаляем через filter
-      this.vipClients = this.vipClients.filter(client => client.status !== status);
-      
-      // Записываем в историю
-      clientsToRemove.forEach(client => {
-        this.recordObjectRemoval('Клиент', `${client.name} (${status})`, 'status');
-      });
-      
-      this.updateObjectStats();
-    },
-    
-    // Удаление мастеров с небольшим опытом
-    removeJuniorArtisans: function() {
-      const juniorArtisans = this.artisans.filter(artisan => artisan.experience < 10);
-      
-      if (juniorArtisans.length === 0) {
-        alert('Нет мастеров с опытом менее 10 лет');
-        return;
-      }
-      
-      const names = juniorArtisans.map(a => a.name).join(', ');
-      if (!confirm(`Удалить мастеров с опытом < 10 лет:\n${names}`)) {
-        return;
-      }
-      
-      this.artisans = this.artisans.filter(artisan => artisan.experience >= 10);
-      
-      juniorArtisans.forEach(artisan => {
-        this.recordObjectRemoval('Мастер', `${artisan.name} (опыт: ${artisan.experience} лет)`, 'experience');
-      });
-      
-      this.updateObjectStats();
-    },
-    
-    // Удаление завершенных заказов
-    removeCompletedOrders: function() {
-      const completedOrders = this.currentOrders.filter(order => order.status === 'Завершен');
-      
-      if (completedOrders.length === 0) {
-        alert('Нет завершенных заказов');
-        return;
-      }
-      
-      if (!confirm(`Удалить завершенные заказы (${completedOrders.length} шт.)?`)) {
-        return;
-      }
-      
-      this.currentOrders = this.currentOrders.filter(order => order.status !== 'Завершен');
-      
-      completedOrders.forEach(order => {
-        this.recordObjectRemoval('Заказ', `#${order.id} - ${order.bagModel}`, 'completed');
-      });
-      
-      this.updateObjectStats();
-    },
-    
-    // Восстановление последнего удаления
-    restoreLastRemoval: function() {
-      if (this.objectRemovalHistory.length === 0) {
-        alert('Нет операций для восстановления');
-        return;
-      }
-      
-      const lastRemoval = this.objectRemovalHistory[0];
-      alert(`Последнее удаление: ${lastRemoval.type} - "${lastRemoval.name}"\n\nВосстановление из истории еще не реализовано.`);
-    },
-    
-    // Добавление новых объектов
-    addNewClient: function() {
-      if (!this.newClient.name.trim()) {
-        alert('Введите имя клиента');
-        return;
-      }
-      
-      const newId = this.vipClients.length > 0 
-        ? Math.max(...this.vipClients.map(c => c.id)) + 1 
-        : 1;
-      
-      const newClient = {
-        id: newId,
-        name: this.newClient.name.trim(),
-        email: this.newClient.email.trim(),
-        phone: this.newClient.phone.trim(),
-        status: this.newClient.status,
-        totalSpent: 0,
-        joinDate: new Date().toISOString().split('T')[0],
-        favoriteModel: this.newClient.favoriteModel
-      };
-      
-      this.vipClients.push(newClient);
-      
-      // Сброс формы
-      this.newClient = {
-        name: '',
-        email: '',
-        phone: '',
-        status: 'Silver',
-        favoriteModel: 'Birkin 25'
-      };
-      
-      this.updateObjectStats();
-    },
-    
-    addNewArtisan: function() {
-      if (!this.newArtisan.name.trim()) {
-        alert('Введите имя мастера');
-        return;
-      }
-      
-      const newId = this.artisans.length > 0 
-        ? Math.max(...this.artisans.map(a => a.id)) + 1 
-        : 101;
-      
-      const newArtisan = {
-        id: newId,
-        name: this.newArtisan.name.trim(),
-        specialty: this.newArtisan.specialty,
-        experience: parseInt(this.newArtisan.experience) || 5,
-        status: this.newArtisan.status,
-        hourlyRate: parseInt(this.newArtisan.hourlyRate) || 80,
-        completedOrders: 0
-      };
-      
-      this.artisans.push(newArtisan);
-      
-      this.newArtisan = {
-        name: '',
-        specialty: 'Кожаные изделия',
-        experience: 5,
-        status: 'Младший мастер',
-        hourlyRate: 80
-      };
-      
-      this.updateObjectStats();
-    },
-    
-    addNewOrder: function() {
-      if (!this.newOrder.clientName.trim() || !this.newOrder.bagModel.trim()) {
-        alert('Заполните обязательные поля');
-        return;
-      }
-      
-      const newId = this.currentOrders.length > 0 
-        ? Math.max(...this.currentOrders.map(o => o.id)) + 1 
-        : 1001;
-      
-      const newOrder = {
-        id: newId,
-        clientName: this.newOrder.clientName.trim(),
-        bagModel: this.newOrder.bagModel.trim(),
-        material: this.newOrder.material,
-        orderDate: new Date().toISOString().split('T')[0],
-        status: this.newOrder.status,
-        estimatedCompletion: this.calculateCompletionDate(),
-        price: this.calculatePrice(this.newOrder.material, this.newOrder.bagModel)
-      };
-      
-      this.currentOrders.push(newOrder);
-      
-      this.newOrder = {
-        clientName: '',
-        bagModel: '',
-        material: 'Кожа Togo',
-        status: 'В ожидании'
-      };
-      
-      this.updateObjectStats();
-    },
-    
-    addNewBoutique: function() {
-      if (!this.newBoutique.city.trim() || !this.newBoutique.address.trim()) {
-        alert('Заполните город и адрес');
-        return;
-      }
-      
-      const newId = this.boutiques.length > 0 
-        ? Math.max(...this.boutiques.map(b => b.id)) + 1 
-        : 201;
-      
-      const newBoutique = {
-        id: newId,
-        city: this.newBoutique.city.trim(),
-        address: this.newBoutique.address.trim(),
-        manager: this.newBoutique.manager.trim(),
-        openingYear: parseInt(this.newBoutique.openingYear) || new Date().getFullYear(),
-        size: this.newBoutique.size,
-        monthlyRevenue: this.calculateRevenue(this.newBoutique.size)
-      };
-      
-      this.boutiques.push(newBoutique);
-      
-      this.newBoutique = {
-        city: '',
-        address: '',
-        manager: '',
-        openingYear: new Date().getFullYear(),
-        size: 'Малый'
-      };
-      
-      this.updateObjectStats();
-    },
-    
-    // Вспомогательные методы
-    calculateCompletionDate: function() {
-      const today = new Date();
-      const monthsToAdd = 6; // Стандартное время изготовления
-      today.setMonth(today.getMonth() + monthsToAdd);
-      return today.toISOString().split('T')[0];
-    },
-    
-    calculatePrice: function(material, model) {
-      let basePrice = 15000;
-      
-      if (model.includes('Birkin 25')) basePrice = 12000;
-      if (model.includes('Birkin 30')) basePrice = 15000;
-      if (model.includes('Birkin 35')) basePrice = 18000;
-      if (model.includes('Birkin 40')) basePrice = 22000;
-      if (model.includes('Kelly')) basePrice = 13000;
-      if (model.includes('Constance')) basePrice = 10000;
-      
-      if (material.includes('Экзотическая')) basePrice *= 2;
-      if (material.includes('Crocodile')) basePrice *= 3;
-      if (material.includes('Ostrich')) basePrice *= 2.5;
-      
-      return basePrice;
-    },
-    
-    calculateRevenue: function(size) {
-      const revenues = {
-        'Флагманский': 5000000,
-        'Крупный': 3500000,
-        'Средний': 2800000,
-        'Малый': 1500000
-      };
-      return revenues[size] || 1000000;
-    },
-    
-    recordObjectRemoval: function(type, name, method) {
-      const timestamp = new Date().toLocaleTimeString();
-      this.objectRemovalHistory.unshift({
-        type: type,
-        name: name,
-        method: method,
-        time: timestamp
-      });
-      
-      if (this.objectRemovalHistory.length > 20) {
-        this.objectRemovalHistory = this.objectRemovalHistory.slice(0, 20);
-      }
-      
-      this.objectStats.totalRemoved++;
-    },
-    
-    updateObjectStats: function() {
-      this.objectStats.totalClients = this.vipClients.length;
-      this.objectStats.totalArtisans = this.artisans.length;
-      this.objectStats.totalOrders = this.currentOrders.length;
-      this.objectStats.totalBoutiques = this.boutiques.length;
-    },
-    
-    // Выбор/отмена выбора для массового удаления
-    toggleClientSelection: function(id) {
-      const index = this.selectedClients.indexOf(id);
-      if (index === -1) {
-        this.selectedClients.push(id);
-      } else {
-        this.selectedClients.splice(index, 1);
-      }
-    },
-    
-    toggleArtisanSelection: function(id) {
-      const index = this.selectedArtisans.indexOf(id);
-      if (index === -1) {
-        this.selectedArtisans.push(id);
-      } else {
-        this.selectedArtisans.splice(index, 1);
-      }
-    },
-    
-    toggleOrderSelection: function(id) {
-      const index = this.selectedOrders.indexOf(id);
-      if (index === -1) {
-        this.selectedOrders.push(id);
-      } else {
-        this.selectedOrders.splice(index, 1);
-      }
-    },
-    
-    toggleBoutiqueSelection: function(id) {
-      const index = this.selectedBoutiques.indexOf(id);
-      if (index === -1) {
-        this.selectedBoutiques.push(id);
-      } else {
-        this.selectedBoutiques.splice(index, 1);
-      }
-    },
-    
-    // Выбор всех/отмена всех
-    selectAllClients: function() {
-      if (this.selectedClients.length === this.vipClients.length) {
-        this.selectedClients = [];
-      } else {
-        this.selectedClients = this.vipClients.map(client => client.id);
-      }
-    },
-    
-    selectAllArtisans: function() {
-      if (this.selectedArtisans.length === this.artisans.length) {
-        this.selectedArtisans = [];
-      } else {
-        this.selectedArtisans = this.artisans.map(artisan => artisan.id);
-      }
-    },
-    
-    // Сортировка
-    sortClients: function(by) {
-      if (this.sortBy === by) {
-        this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
-      } else {
-        this.sortBy = by;
-        this.sortOrder = 'asc';
-      }
-      
-      this.vipClients.sort((a, b) => {
-        let aValue = a[by];
-        let bValue = b[by];
-        
-        if (by === 'totalSpent') {
-          aValue = parseInt(aValue);
-          bValue = parseInt(bValue);
-        }
-        
-        if (this.sortOrder === 'asc') {
-          return aValue > bValue ? 1 : -1;
-        } else {
-          return aValue < bValue ? 1 : -1;
-        }
-      });
-    },
-    
-    // Поиск
-    filteredClients: function() {
-      let filtered = this.vipClients;
-      
-      // Поиск по имени или email
-      if (this.searchQuery) {
-        const query = this.searchQuery.toLowerCase();
-        filtered = filtered.filter(client => 
-          client.name.toLowerCase().includes(query) ||
-          client.email.toLowerCase().includes(query) ||
-          client.favoriteModel.toLowerCase().includes(query)
-        );
-      }
-      
-      // Фильтрация по статусу
-      if (this.selectedStatus !== 'all') {
-        filtered = filtered.filter(client => client.status === this.selectedStatus);
-      }
-      
-      return filtered;
-    },
-    
-    // Сброс всех данных
-    resetObjectData: function() {
-      if (confirm('Восстановить исходные данные? Все изменения будут потеряны.')) {
-        // Восстанавливаем исходные массивы
-        this.vipClients = [
-          {
-            id: 1,
-            name: 'Анна Иванова',
-            email: 'anna@example.com',
-            phone: '+7 (123) 456-7890',
-            status: 'Platinum',
-            totalSpent: 250000,
-            joinDate: '2018-05-15',
-            favoriteModel: 'Birkin 30'
-          },
-          {
-            id: 2,
-            name: 'Мария Петрова',
-            email: 'maria@example.com',
-            phone: '+7 (234) 567-8901',
-            status: 'Gold',
-            totalSpent: 150000,
-            joinDate: '2019-08-22',
-            favoriteModel: 'Kelly 25'
-          },
-          {
-            id: 3,
-            name: 'Елена Сидорова',
-            email: 'elena@example.com',
-            phone: '+7 (345) 678-9012',
-            status: 'Silver',
-            totalSpent: 80000,
-            joinDate: '2020-02-10',
-            favoriteModel: 'Constance 18'
-          },
-          {
-            id: 4,
-            name: 'Ольга Кузнецова',
-            email: 'olga@example.com',
-            phone: '+7 (456) 789-0123',
-            status: 'Platinum',
-            totalSpent: 300000,
-            joinDate: '2017-11-30',
-            favoriteModel: 'Birkin 35'
-          },
-          {
-            id: 5,
-            name: 'Татьяна Смирнова',
-            email: 'tatiana@example.com',
-            phone: '+7 (567) 890-1234',
-            status: 'Gold',
-            totalSpent: 120000,
-            joinDate: '2021-01-15',
-            favoriteModel: 'Birkin 25'
-          }
-        ];
-        
-        this.artisans = [
-          {
-            id: 101,
-            name: 'Жан-Пьер Леброн',
-            specialty: 'Кожаные изделия',
-            experience: 25,
-            status: 'Старший мастер',
-            hourlyRate: 150,
-            completedOrders: 420
-          },
-          {
-            id: 102,
-            name: 'Пьер Дюпон',
-            specialty: 'Экзотическая кожа',
-            experience: 18,
-            status: 'Ведущий мастер',
-            hourlyRate: 180,
-            completedOrders: 315
-          },
-          {
-            id: 103,
-            name: 'Люк Мартен',
-            specialty: 'Фурнитура и замки',
-            experience: 12,
-            status: 'Мастер',
-            hourlyRate: 120,
-            completedOrders: 210
-          },
-          {
-            id: 104,
-            name: 'Софи Бернар',
-            specialty: 'Шелковая подкладка',
-            experience: 8,
-            status: 'Младший мастер',
-            hourlyRate: 90,
-            completedOrders: 125
-          }
-        ];
-        
-        this.currentOrders = [
-          {
-            id: 1001,
-            clientName: 'Анна Иванова',
-            bagModel: 'Birkin 30 Gold',
-            material: 'Кожа Togo',
-            orderDate: '2024-01-15',
-            status: 'В производстве',
-            estimatedCompletion: '2024-07-15',
-            price: 25000
-          },
-          {
-            id: 1002,
-            clientName: 'Мария Петрова',
-            bagModel: 'Kelly 25 Noir',
-            material: 'Экзотическая кожа',
-            orderDate: '2024-02-10',
-            status: 'В ожидании',
-            estimatedCompletion: '2024-09-10',
-            price: 35000
-          },
-          {
-            id: 1003,
-            clientName: 'Елена Сидорова',
-            bagModel: 'Constance 18 Rouge',
-            material: 'Кожа Epsom',
-            orderDate: '2024-03-05',
-            status: 'Проектирование',
-            estimatedCompletion: '2024-08-05',
-            price: 18000
-          },
-          {
-            id: 1004,
-            clientName: 'Ольга Кузнецова',
-            bagModel: 'Birkin 35 Blue',
-            material: 'Кожа Clemence',
-            orderDate: '2024-01-30',
-            status: 'Завершен',
-            estimatedCompletion: '2024-06-30',
-            price: 28000
-          }
-        ];
-        
-        this.boutiques = [
-          {
-            id: 201,
-            city: 'Париж',
-            address: '24 Rue du Faubourg Saint-Honoré',
-            manager: 'Изабель Марсо',
-            openingYear: 1837,
-            size: 'Флагманский',
-            monthlyRevenue: 5000000
-          },
-          {
-            id: 202,
-            city: 'Нью-Йорк',
-            address: '691 Madison Avenue',
-            manager: 'Роберт Смит',
-            openingYear: 1978,
-            size: 'Крупный',
-            monthlyRevenue: 3500000
-          },
-          {
-            id: 203,
-            city: 'Токио',
-            address: '5-4-30 Minami-Aoyama',
-            manager: 'Юки Танака',
-            openingYear: 1985,
-            size: 'Средний',
-            monthlyRevenue: 2800000
-          },
-          {
-            id: 204,
-            city: 'Москва',
-            address: 'ул. Тверская, 10',
-            manager: 'Алексей Волков',
-            openingYear: 2005,
-            size: 'Малый',
-            monthlyRevenue: 1500000
-          }
-        ];
-        
-        // Сброс выбранных элементов
-        this.selectedClients = [];
-        this.selectedArtisans = [];
-        this.selectedOrders = [];
-        this.selectedBoutiques = [];
-        
-        // Сброс форм
-        this.newClient = {
+        // Сброс формы
+        this.newEmployee = {
           name: '',
-          email: '',
-          phone: '',
-          status: 'Silver',
-          favoriteModel: 'Birkin 25'
-        };
+          surname: '',
+          age: 25,
+          position: 'Junior Developer',
+          salary: 50000,
+          experience: 1,
+          department: 'Разработка',
+          skills: []
+        }
         
-        this.updateObjectStats();
+        console.log(`Добавлен новый сотрудник: ${this.newEmployee.name} ${this.newEmployee.surname}`)
       }
+    },
+    
+    // Удаление сотрудника
+    removeEmployee(id) {
+      const employee = this.employees.find(emp => emp.id === id)
+      if (employee && confirm(`Удалить сотрудника ${employee.name} ${employee.surname}?`)) {
+        this.employees = this.employees.filter(emp => emp.id !== id)
+        console.log(`Сотрудник ${employee.name} ${employee.surname} удален`)
+      }
+    },
+    
+    // Добавление навыка в форму
+    addSkillToForm() {
+      const skill = prompt('Введите новый навык:')
+      if (skill && skill.trim() !== '') {
+        this.newEmployee.skills.push(skill.trim())
+      }
+    },
+    
+    // Удаление навыка из формы
+    removeSkillFromForm(index) {
+      this.newEmployee.skills.splice(index, 1)
     }
   },
   computed: {
-    // ... существующие computed свойства ...
-    
-    // Новые computed свойства для объектов
-    filteredClientsComputed: function() {
-      return this.filteredClients();
+    currentYear() {
+      return new Date().getFullYear()
+    },
+    totalEmployees() {
+      return this.employees.length
+    },
+    averageAge() {
+      if (this.employees.length === 0) return 0
+      const totalAge = this.employees.reduce((sum, emp) => sum + emp.age, 0)
+      return Math.round(totalAge / this.employees.length)
+    },
+    totalSalary() {
+      return this.employees.reduce((sum, emp) => sum + emp.salary, 0)
+    },
+    averageSalary() {
+      if (this.employees.length === 0) return 0
+      return Math.round(this.totalSalary / this.employees.length)
     },
     
-    selectedClientsCount: function() {
-      return this.selectedClients.length;
-    },
-    
-    selectedArtisansCount: function() {
-      return this.selectedArtisans.length;
-    },
-    
-    selectedOrdersCount: function() {
-      return this.selectedOrders.length;
-    },
-    
-    selectedBoutiquesCount: function() {
-      return this.selectedBoutiques.length;
-    },
-    
-    allClientsSelected: function() {
-      return this.selectedClients.length === this.vipClients.length && this.vipClients.length > 0;
-    },
-    
-    allArtisansSelected: function() {
-      return this.selectedArtisans.length === this.artisans.length && this.artisans.length > 0;
-    },
-    
-    // Статистика по статусам
-    clientsByStatus: function() {
-      const groups = {};
-      this.vipClients.forEach(client => {
-        if (!groups[client.status]) {
-          groups[client.status] = 0;
+    // Группировка по отделам
+    employeesByDepartment() {
+      const groups = {}
+      this.employees.forEach(emp => {
+        if (!groups[emp.department]) {
+          groups[emp.department] = []
         }
-        groups[client.status]++;
-      });
-      return groups;
-    },
-    
-    ordersByStatus: function() {
-      const groups = {};
-      this.currentOrders.forEach(order => {
-        if (!groups[order.status]) {
-          groups[order.status] = 0;
-        }
-        groups[order.status]++;
-      });
-      return groups;
-    },
-    
-    // Общая сумма заказов
-    totalOrdersValue: function() {
-      return this.currentOrders.reduce((total, order) => total + order.price, 0);
-    },
-    
-    // Общий доход от клиентов
-    totalClientsValue: function() {
-      return this.vipClients.reduce((total, client) => total + client.totalSpent, 0);
+        groups[emp.department].push(emp)
+      })
+      return groups
     }
+  },
+  mounted() {
+    console.log('Приложение загружено с сотрудниками:', this.employees)
   }
 }
 </script>
 
 <template>
-  <div class="birkin-container">
-    <h1>Сумка Birkin от Hermès</h1>
-    
-    <!-- Существующие секции -->
-    <div class="disabled-section">
-      <!-- ... -->
-    </div>
-    
-    <div class="key-modifiers-section">
-      <!-- ... -->
-    </div>
-    
-    <div class="array-manipulation-section">
-      <!-- ... -->
-    </div>
-    
-    <div class="removal-section">
-      <!-- ... -->
-    </div>
-    
-    <!-- НОВАЯ СЕКЦИЯ: УДАЛЕНИЕ ОБЪЕКТОВ ИЗ МАССИВОВ -->
-    <div class="objects-removal-section">
-      <h2>Удаление объектов из массивов в Vue</h2>
-      <p class="section-description">
-        Управление сложными объектами: клиенты, мастера, заказы и бутики Hermès.
-      </p>
-      
-      <!-- Статистика -->
-      <div class="objects-stats">
-        <h3>Статистика системы Hermès</h3>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-value">{{ objectStats.totalClients }}</div>
-            <div class="stat-label">VIP-клиентов</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value">{{ objectStats.totalArtisans }}</div>
-            <div class="stat-label">Мастеров</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value">{{ objectStats.totalOrders }}</div>
-            <div class="stat-label">Текущих заказов</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value">{{ objectStats.totalBoutiques }}</div>
-            <div class="stat-label">Бутиков</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value">${{ totalClientsValue.toLocaleString() }}</div>
-            <div class="stat-label">Общий объем продаж</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value">${{ totalOrdersValue.toLocaleString() }}</div>
-            <div class="stat-label">Стоимость текущих заказов</div>
-          </div>
+  <div id="app" :class="{ 'dark-mode': isDarkMode }">
+    <header class="app-header">
+      <div class="header-content">
+        <div class="logo-section">
+          <h1>{{ appTitle }}</h1>
+          <p class="company-name">{{ companyName }}</p>
+        </div>
+        
+        <div class="header-controls">
+          <button @click="toggleDarkMode" class="btn-mode">
+            {{ isDarkMode ? '🌙 Ночной режим' : '☀️ Дневной режим' }}
+          </button>
+          <button @click="toggleInstructions" class="btn-help">
+            {{ showInstructions ? '❌ Скрыть инструкции' : '❓ Показать инструкции' }}
+          </button>
         </div>
       </div>
       
-      <!-- Задание 1: Таблица клиентов -->
-      <div class="objects-task">
-        <h3>Задание 1: Управление VIP-клиентами Hermès</h3>
-        
-        <div class="task-description">
-          <p>Таблица VIP-клиентов с возможностью удаления отдельных записей и массового удаления.</p>
-          <p>Каждый клиент представлен объектом с полями: id, name, email, phone, status, totalSpent.</p>
+      <div class="header-stats">
+        <div class="stat-item">
+          <span class="stat-value">{{ totalEmployees }}</span>
+          <span class="stat-label">Сотрудников</span>
         </div>
-        
-        <!-- Форма добавления нового клиента -->
-        <div class="add-form">
-          <h4>Добавить нового клиента</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <input 
-                type="text" 
-                v-model="newClient.name"
-                placeholder="Имя клиента"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <input 
-                type="email" 
-                v-model="newClient.email"
-                placeholder="Email"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <input 
-                type="text" 
-                v-model="newClient.phone"
-                placeholder="Телефон"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <select v-model="newClient.status" class="form-select">
-                <option value="Silver">Silver</option>
-                <option value="Gold">Gold</option>
-                <option value="Platinum">Platinum</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <select v-model="newClient.favoriteModel" class="form-select">
-                <option value="Birkin 25">Birkin 25</option>
-                <option value="Birkin 30">Birkin 30</option>
-                <option value="Birkin 35">Birkin 35</option>
-                <option value="Kelly 25">Kelly 25</option>
-                <option value="Constance 18">Constance 18</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <button @click="addNewClient" class="form-add-btn">
-                Добавить клиента
-              </button>
-            </div>
-          </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ averageAge }}</span>
+          <span class="stat-label">Средний возраст</span>
         </div>
-        
-        <!-- Панель управления -->
-        <div class="control-panel">
-          <div class="search-filter">
+        <div class="stat-item">
+          <span class="stat-value">{{ averageSalary.toLocaleString('ru-RU') }} ₽</span>
+          <span class="stat-label">Средняя зарплата</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ currentYear }}</span>
+          <span class="stat-label">Год</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div class="welcome-section">
+        <h2>Система управления сотрудниками</h2>
+        <p>Демонстрация передачи данных через props в Vue.js компоненты</p>
+        <div class="stats-banner">
+          <span>Всего сотрудников: <strong>{{ totalEmployees }}</strong></span>
+          <span>Общий фонд зарплат: <strong>{{ totalSalary.toLocaleString('ru-RU') }} ₽</strong></span>
+        </div>
+      </div>
+
+      <div v-if="showInstructions" class="instructions">
+        <h3>📋 Как передаются данные через props:</h3>
+        <ol>
+          <li>В родительском компоненте (App.vue) данные передаются как атрибуты:
+            <pre><code>&lt;Employee 
+  name="Иван"
+  surname="Петров" 
+  age="28"
+  position="Frontend Developer"
+/&gt;</code></pre>
+          </li>
+          <li>В дочернем компоненте (Employee.vue) данные объявляются в секции props:
+            <pre><code>props: {
+  name: { type: String, required: true },
+  surname: { type: String, required: true },
+  age: { type: Number, required: true }
+}</code></pre>
+          </li>
+          <li>В шаблоне дочернего компонента данные выводятся как обычные переменные:
+            <pre><code>&lt;div&gt;{{ name }}&lt;/div&gt;
+&lt;div&gt;{{ surname }}&lt;/div&gt;
+&lt;div&gt;{{ age }} лет&lt;/div&gt;</code></pre>
+          </li>
+          <li>Props реактивны - при изменении в родителе, обновляются в дочернем компоненте</li>
+          <li>Props нельзя изменять напрямую в дочернем компоненте (read-only)</li>
+        </ol>
+      </div>
+
+      <!-- Форма добавления нового сотрудника -->
+      <section class="add-employee-form">
+        <h2>Добавить нового сотрудника</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Имя:</label>
             <input 
               type="text" 
-              v-model="searchQuery"
-              placeholder="Поиск клиентов..."
-              class="search-input"
+              v-model="newEmployee.name"
+              placeholder="Введите имя"
+              class="form-input"
             >
-            <select v-model="selectedStatus" class="filter-select">
-              <option value="all">Все статусы</option>
-              <option value="Silver">Silver</option>
-              <option value="Gold">Gold</option>
-              <option value="Platinum">Platinum</option>
+          </div>
+          
+          <div class="form-group">
+            <label>Фамилия:</label>
+            <input 
+              type="text" 
+              v-model="newEmployee.surname"
+              placeholder="Введите фамилию"
+              class="form-input"
+            >
+          </div>
+          
+          <div class="form-group">
+            <label>Возраст:</label>
+            <input 
+              type="number" 
+              v-model="newEmployee.age"
+              min="18"
+              max="70"
+              class="form-input"
+            >
+          </div>
+          
+          <div class="form-group">
+            <label>Должность:</label>
+            <select v-model="newEmployee.position" class="form-select">
+              <option v-for="position in positions" :key="position">
+                {{ position }}
+              </option>
             </select>
           </div>
           
-          <div class="bulk-actions">
-            <button 
-              @click="selectAllClients"
-              class="select-all-btn"
-            >
-              {{ allClientsSelected ? 'Отменить все' : 'Выбрать все' }}
-            </button>
-            <button 
-              @click="removeSelectedClients"
-              :disabled="selectedClientsCount === 0"
-              class="bulk-remove-btn"
-            >
-              Удалить выбранных ({{ selectedClientsCount }})
-            </button>
-            <div class="status-removal">
-              <span>Удалить по статусу:</span>
-              <button @click="removeByStatus('Silver')" class="status-btn silver">Silver</button>
-              <button @click="removeByStatus('Gold')" class="status-btn gold">Gold</button>
-              <button @click="removeByStatus('Platinum')" class="status-btn platinum">Platinum</button>
-            </div>
+          <div class="form-group">
+            <label>Отдел:</label>
+            <select v-model="newEmployee.department" class="form-select">
+              <option v-for="dept in departments" :key="dept.id" :value="dept.name">
+                {{ dept.name }}
+              </option>
+            </select>
           </div>
-        </div>
-        
-        <!-- Таблица клиентов -->
-        <div class="table-container">
-          <table class="objects-table">
-            <thead>
-              <tr>
-                <th width="50">
-                  <input 
-                    type="checkbox" 
-                    :checked="allClientsSelected"
-                    @change="selectAllClients"
-                  >
-                </th>
-                <th @click="sortClients('name')" class="sortable">
-                  Имя клиента 
-                  <span v-if="sortBy === 'name'">{{ sortOrder === 'asc' ? '↑' : '↓' }}</span>
-                </th>
-                <th>Email</th>
-                <th>Телефон</th>
-                <th @click="sortClients('status')" class="sortable">
-                  Статус
-                  <span v-if="sortBy === 'status'">{{ sortOrder === 'asc' ? '↑' : '↓' }}</span>
-                </th>
-                <th @click="sortClients('totalSpent')" class="sortable">
-                  Потрачено, $
-                  <span v-if="sortBy === 'totalSpent'">{{ sortOrder === 'asc' ? '↑' : '↓' }}</span>
-                </th>
-                <th>Любимая модель</th>
-                <th>Дата регистрации</th>
-                <th width="100">Действия</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr 
-                v-for="client in filteredClientsComputed" 
-                :key="client.id"
-                :class="client.status.toLowerCase()"
-              >
-                <td>
-                  <input 
-                    type="checkbox" 
-                    :checked="selectedClients.includes(client.id)"
-                    @change="toggleClientSelection(client.id)"
-                  >
-                </td>
-                <td>{{ client.name }}</td>
-                <td>{{ client.email }}</td>
-                <td>{{ client.phone }}</td>
-                <td>
-                  <span class="status-badge" :class="client.status.toLowerCase()">
-                    {{ client.status }}
-                  </span>
-                </td>
-                <td>${{ client.totalSpent.toLocaleString() }}</td>
-                <td>{{ client.favoriteModel }}</td>
-                <td>{{ client.joinDate }}</td>
-                <td>
-                  <button 
-                    @click="removeClient(client.id)"
-                    class="table-remove-btn"
-                    title="Удалить клиента"
-                  >
-                    Удалить
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
           
-          <div v-if="filteredClientsComputed.length === 0" class="empty-table">
-            <p>Клиенты не найдены</p>
+          <div class="form-group">
+            <label>Зарплата:</label>
+            <input 
+              type="number" 
+              v-model="newEmployee.salary"
+              min="30000"
+              step="5000"
+              class="form-input"
+            >
           </div>
-        </div>
-        
-        <div class="explanation">
-          <h4>Как это работает:</h4>
-          <p>Метод <code>removeClient(id)</code> использует <code>filter()</code> для создания нового массива без удаленного объекта.</p>
-          <p>Синтаксис: <code>this.vipClients = this.vipClients.filter(client => client.id !== id)</code></p>
-          <p>Vue реактивно обновляет таблицу при изменении массива объектов.</p>
-        </div>
-      </div>
-      
-      <!-- Задание 2: Таблица мастеров -->
-      <div class="objects-task">
-        <h3>Задание 2: Управление мастерами Hermès</h3>
-        
-        <div class="task-description">
-          <p>Таблица мастеров с разными способами удаления: по одному, массово, по условию (опыт).</p>
-        </div>
-        
-        <!-- Форма добавления мастера -->
-        <div class="add-form">
-          <h4>Добавить нового мастера</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <input 
-                type="text" 
-                v-model="newArtisan.name"
-                placeholder="Имя мастера"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <select v-model="newArtisan.specialty" class="form-select">
-                <option value="Кожаные изделия">Кожаные изделия</option>
-                <option value="Экзотическая кожа">Экзотическая кожа</option>
-                <option value="Фурнитура и замки">Фурнитура и замки</option>
-                <option value="Шелковая подкладка">Шелковая подкладка</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <input 
-                type="number" 
-                v-model="newArtisan.experience"
-                placeholder="Опыт (лет)"
-                min="0"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <select v-model="newArtisan.status" class="form-select">
-                <option value="Младший мастер">Младший мастер</option>
-                <option value="Мастер">Мастер</option>
-                <option value="Ведущий мастер">Ведущий мастер</option>
-                <option value="Старший мастер">Старший мастер</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <button @click="addNewArtisan" class="form-add-btn">
-                Добавить мастера
+          
+          <div class="form-group">
+            <label>Опыт (лет):</label>
+            <input 
+              type="number" 
+              v-model="newEmployee.experience"
+              min="0"
+              max="50"
+              class="form-input"
+            >
+          </div>
+          
+          <div class="form-group full-width">
+            <div class="skills-section">
+              <label>Навыки:</label>
+              <button type="button" @click="addSkillToForm" class="btn-add-skill-form">
+                + Добавить навык
               </button>
             </div>
-          </div>
-        </div>
-        
-        <!-- Управление мастерами -->
-        <div class="control-panel">
-          <div class="bulk-actions">
-            <button 
-              @click="selectAllArtisans"
-              class="select-all-btn"
-            >
-              {{ allArtisansSelected ? 'Отменить все' : 'Выбрать всех' }}
-            </button>
-            <button 
-              @click="removeSelectedArtisans"
-              :disabled="selectedArtisansCount === 0"
-              class="bulk-remove-btn"
-            >
-              Удалить выбранных ({{ selectedArtisansCount }})
-            </button>
-            <button 
-              @click="removeJuniorArtisans"
-              class="conditional-remove-btn"
-            >
-              Удалить мастеров с опытом &lt; 10 лет
-            </button>
-          </div>
-        </div>
-        
-        <!-- Таблица мастеров -->
-        <div class="table-container">
-          <table class="objects-table">
-            <thead>
-              <tr>
-                <th width="50">
-                  <input 
-                    type="checkbox" 
-                    :checked="allArtisansSelected"
-                    @change="selectAllArtisans"
-                  >
-                </th>
-                <th>Имя мастера</th>
-                <th>Специализация</th>
-                <th>Опыт (лет)</th>
-                <th>Статус</th>
-                <th>Ставка ($/час)</th>
-                <th>Завершено заказов</th>
-                <th width="100">Действия</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr 
-                v-for="artisan in artisans" 
-                :key="artisan.id"
-                :class="{ 'junior': artisan.experience < 10 }"
-              >
-                <td>
-                  <input 
-                    type="checkbox" 
-                    :checked="selectedArtisans.includes(artisan.id)"
-                    @change="toggleArtisanSelection(artisan.id)"
-                  >
-                </td>
-                <td>{{ artisan.name }}</td>
-                <td>{{ artisan.specialty }}</td>
-                <td>{{ artisan.experience }}</td>
-                <td>
-                  <span class="status-badge artisan-status">
-                    {{ artisan.status }}
-                  </span>
-                </td>
-                <td>${{ artisan.hourlyRate }}</td>
-                <td>{{ artisan.completedOrders }}</td>
-                <td>
-                  <button 
-                    @click="removeArtisan(artisan.id)"
-                    class="table-remove-btn"
-                    title="Удалить мастера"
-                  >
-                    Удалить
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        
-        <div class="explanation">
-          <h4>Как это работает:</h4>
-          <p>Метод <code>removeArtisan(id)</code> использует <code>findIndex()</code> для поиска индекса, затем <code>splice()</code> для удаления.</p>
-          <p>Синтаксис: <code>const index = this.artisans.findIndex(artisan => artisan.id === id)</code></p>
-          <p>Затем: <code>this.artisans.splice(index, 1)</code></p>
-        </div>
-      </div>
-      
-      <!-- Задание 3: Таблица заказов -->
-      <div class="objects-task">
-        <h3>Задание 3: Управление текущими заказами</h3>
-        
-        <div class="task-description">
-          <p>Таблица заказов с возможностью удаления отдельных заказов и массового удаления завершенных.</p>
-        </div>
-        
-        <!-- Форма добавления заказа -->
-        <div class="add-form">
-          <h4>Добавить новый заказ</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <input 
-                type="text" 
-                v-model="newOrder.clientName"
-                placeholder="Имя клиента"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <input 
-                type="text" 
-                v-model="newOrder.bagModel"
-                placeholder="Модель сумки"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <select v-model="newOrder.material" class="form-select">
-                <option value="Кожа Togo">Кожа Togo</option>
-                <option value="Кожа Clemence">Кожа Clemence</option>
-                <option value="Кожа Epsom">Кожа Epsom</option>
-                <option value="Экзотическая кожа">Экзотическая кожа</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <select v-model="newOrder.status" class="form-select">
-                <option value="В ожидании">В ожидании</option>
-                <option value="Проектирование">Проектирование</option>
-                <option value="В производстве">В производстве</option>
-                <option value="Завершен">Завершен</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <button @click="addNewOrder" class="form-add-btn">
-                Добавить заказ
-              </button>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Управление заказами -->
-        <div class="control-panel">
-          <div class="bulk-actions">
-            <button 
-              @click="removeCompletedOrders"
-              class="conditional-remove-btn"
-            >
-              Удалить все завершенные заказы
-            </button>
-          </div>
-        </div>
-        
-        <!-- Таблица заказов -->
-        <div class="table-container">
-          <table class="objects-table">
-            <thead>
-              <tr>
-                <th width="50">
-                  <input 
-                    type="checkbox" 
-                    :checked="selectedOrders.length === currentOrders.length && currentOrders.length > 0"
-                    @change="selectedOrders.length === currentOrders.length ? selectedOrders = [] : selectedOrders = currentOrders.map(o => o.id)"
-                  >
-                </th>
-                <th>ID заказа</th>
-                <th>Клиент</th>
-                <th>Модель сумки</th>
-                <th>Материал</th>
-                <th>Дата заказа</th>
-                <th>Статус</th>
-                <th>Дата завершения</th>
-                <th>Цена, $</th>
-                <th width="100">Действия</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr 
-                v-for="order in currentOrders" 
-                :key="order.id"
-                :class="{
-                  'completed': order.status === 'Завершен',
-                  'in-progress': order.status === 'В производстве'
-                }"
-              >
-                <td>
-                  <input 
-                    type="checkbox" 
-                    :checked="selectedOrders.includes(order.id)"
-                    @change="toggleOrderSelection(order.id)"
-                  >
-                </td>
-                <td>#{{ order.id }}</td>
-                <td>{{ order.clientName }}</td>
-                <td>{{ order.bagModel }}</td>
-                <td>{{ order.material }}</td>
-                <td>{{ order.orderDate }}</td>
-                <td>
-                  <span class="status-badge" :class="order.status.toLowerCase().replace(' ', '-')">
-                    {{ order.status }}
-                  </span>
-                </td>
-                <td>{{ order.estimatedCompletion }}</td>
-                <td>${{ order.price.toLocaleString() }}</td>
-                <td>
-                  <button 
-                    @click="removeOrder(order.id)"
-                    class="table-remove-btn"
-                    title="Отменить заказ"
-                  >
-                    Отменить
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        
-        <div class="explanation">
-          <h4>Как это работает:</h4>
-          <p>Метод <code>removeOrder(id)</code> использует цикл <code>for</code> для поиска и <code>splice()</code> для удаления.</p>
-          <p>Это альтернативный подход к <code>findIndex() + splice()</code>.</p>
-        </div>
-      </div>
-      
-      <!-- Задание 4: Таблица бутиков -->
-      <div class="objects-task">
-        <h3>Задание 4: Управление бутиками Hermès</h3>
-        
-        <div class="task-description">
-          <p>Таблица бутиков с возможностью удаления по одному.</p>
-        </div>
-        
-        <!-- Форма добавления бутика -->
-        <div class="add-form">
-          <h4>Добавить новый бутик</h4>
-          <div class="form-grid">
-            <div class="form-group">
-              <input 
-                type="text" 
-                v-model="newBoutique.city"
-                placeholder="Город"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <input 
-                type="text" 
-                v-model="newBoutique.address"
-                placeholder="Адрес"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <input 
-                type="text" 
-                v-model="newBoutique.manager"
-                placeholder="Менеджер"
-                class="form-input"
-              >
-            </div>
-            <div class="form-group">
-              <select v-model="newBoutique.size" class="form-select">
-                <option value="Малый">Малый</option>
-                <option value="Средний">Средний</option>
-                <option value="Крупный">Крупный</option>
-                <option value="Флагманский">Флагманский</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <button @click="addNewBoutique" class="form-add-btn">
-                Добавить бутик
-              </button>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Таблица бутиков -->
-        <div class="table-container">
-          <table class="objects-table">
-            <thead>
-              <tr>
-                <th width="50">
-                  <input 
-                    type="checkbox" 
-                    :checked="selectedBoutiques.length === boutiques.length && boutiques.length > 0"
-                    @change="selectedBoutiques.length === boutiques.length ? selectedBoutiques = [] : selectedBoutiques = boutiques.map(b => b.id)"
-                  >
-                </th>
-                <th>Город</th>
-                <th>Адрес</th>
-                <th>Менеджер</th>
-                <th>Год открытия</th>
-                <th>Размер</th>
-                <th>Месячный доход, $</th>
-                <th width="100">Действия</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr 
-                v-for="boutique in boutiques" 
-                :key="boutique.id"
-                :class="boutique.size.toLowerCase()"
-              >
-                <td>
-                  <input 
-                    type="checkbox" 
-                    :checked="selectedBoutiques.includes(boutique.id)"
-                    @change="toggleBoutiqueSelection(boutique.id)"
-                  >
-                </td>
-                <td>{{ boutique.city }}</td>
-                <td>{{ boutique.address }}</td>
-                <td>{{ boutique.manager }}</td>
-                <td>{{ boutique.openingYear }}</td>
-                <td>
-                  <span class="size-badge" :class="boutique.size.toLowerCase()">
-                    {{ boutique.size }}
-                  </span>
-                </td>
-                <td>${{ boutique.monthlyRevenue.toLocaleString() }}</td>
-                <td>
-                  <button 
-                    @click="removeBoutique(boutique.id)"
-                    class="table-remove-btn"
-                    title="Закрыть бутик"
-                  >
-                    Закрыть
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        
-        <div class="explanation">
-          <h4>Как это работает:</h4>
-          <p>Метод <code>removeBoutique(id)</code> использует <code>filter()</code> для удаления объекта по ID.</p>
-          <p>Разные подходы к удалению демонстрируют гибкость работы с массивами объектов в Vue.</p>
-        </div>
-      </div>
-      
-      <!-- История удалений объектов -->
-      <div class="objects-history">
-        <h3>История удалений объектов</h3>
-        <div class="history-controls">
-          <button @click="restoreLastRemoval" class="restore-btn">
-            Восстановить последнее удаление
-          </button>
-          <button @click="resetObjectData" class="reset-btn">
-            Восстановить исходные данные
-          </button>
-        </div>
-        
-        <div v-if="objectRemovalHistory.length > 0" class="history-table">
-          <table>
-            <thead>
-              <tr>
-                <th>Время</th>
-                <th>Тип объекта</th>
-                <th>Название</th>
-                <th>Способ удаления</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr 
-                v-for="(record, index) in objectRemovalHistory" 
+            <div class="skills-list-form">
+              <span 
+                v-for="(skill, index) in newEmployee.skills" 
                 :key="index"
-                :class="record.method"
+                class="skill-tag-form"
               >
-                <td>{{ record.time }}</td>
-                <td>
-                  <span class="type-badge">{{ record.type }}</span>
-                </td>
-                <td>{{ record.name }}</td>
-                <td>
-                  <span class="method-badge" :class="record.method">
-                    {{ 
-                      record.method === 'single' ? 'Одиночное' :
-                      record.method === 'bulk' ? 'Массовое' :
-                      record.method === 'status' ? 'По статусу' :
-                      record.method === 'experience' ? 'По опыту' :
-                      record.method === 'completed' ? 'Завершенные' :
-                      record.method
-                    }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div v-else class="empty-history">
-          <p>История удалений объектов пуста</p>
-        </div>
-      </div>
-      
-      <!-- Сравнение методов удаления -->
-      <div class="methods-comparison">
-        <h3>Сравнение методов удаления объектов из массива</h3>
-        <div class="comparison-grid">
-          <div class="method-card">
-            <h4>Метод filter()</h4>
-            <p><strong>Синтаксис:</strong></p>
-            <code>array = array.filter(item => item.id !== id)</code>
-            <p><strong>Плюсы:</strong> Простой, иммутабельный, читаемый</p>
-            <p><strong>Минусы:</strong> Создает новый массив</p>
+                {{ skill }}
+                <button @click="removeSkillFromForm(index)" class="remove-skill-btn">
+                  ×
+                </button>
+              </span>
+              <span v-if="newEmployee.skills.length === 0" class="no-skills">
+                Навыки не добавлены
+              </span>
+            </div>
           </div>
           
-          <div class="method-card">
-            <h4>Метод findIndex() + splice()</h4>
-            <p><strong>Синтаксис:</strong></p>
-            <code>const index = array.findIndex(item => item.id === id);<br>array.splice(index, 1)</code>
-            <p><strong>Плюсы:</strong> Изменяет исходный массив, эффективно</p>
-            <p><strong>Минусы:</strong> Двухэтапный процесс</p>
-          </div>
-          
-          <div class="method-card">
-            <h4>Цикл for + splice()</h4>
-            <p><strong>Синтаксис:</strong></p>
-            <code>for (let i = 0; i < array.length; i++) {<br>  if (array[i].id === id) {<br>    array.splice(i, 1);<br>    break;<br>  }<br>}</code>
-            <p><strong>Плюсы:</strong> Полный контроль, можно прервать</p>
-            <p><strong>Минусы:</strong> Более сложный код</p>
+          <div class="form-group full-width">
+            <button @click="addNewEmployee" class="btn-submit">
+              Добавить сотрудника
+            </button>
           </div>
         </div>
+      </section>
+
+      <!-- Список всех сотрудников -->
+      <section class="employees-list">
+        <h2>Список сотрудников ({{ totalEmployees }})</h2>
+        
+        <div class="employees-grid">
+          <!-- Передаем данные каждому компоненту Employee через props -->
+          <div 
+            v-for="employee in employees" 
+            :key="employee.id"
+            class="employee-wrapper"
+          >
+            <div class="employee-card-header">
+              <h3>{{ employee.name }} {{ employee.surname }}</h3>
+              <button 
+                @click="removeEmployee(employee.id)" 
+                class="btn-remove-employee"
+                title="Удалить сотрудника"
+              >
+                ×
+              </button>
+            </div>
+            
+            <!-- Компонент Employee с передачей props -->
+            <Employee 
+              :name="employee.name"
+              :surname="employee.surname"
+              :age="employee.age"
+              :position="employee.position"
+              :salary="employee.salary"
+              :experience="employee.experience"
+              :department="employee.department"
+              :skills="employee.skills"
+              @salary-increase="(amount) => handleSalaryIncrease(employee.id, amount)"
+              @update-skills="(updatedSkills) => handleSkillsUpdate(employee.id, updatedSkills)"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Статистика по отделам -->
+      <section class="departments-stats">
+        <h2>Статистика по отделам</h2>
+        <div class="departments-grid">
+          <div 
+            v-for="(deptEmployees, deptName) in employeesByDepartment" 
+            :key="deptName"
+            class="dept-card"
+            :style="{ 
+              borderColor: departments.find(d => d.name === deptName)?.color || '#6B7280'
+            }"
+          >
+            <h3>{{ deptName }}</h3>
+            <div class="dept-stats">
+              <div class="dept-stat">
+                <span class="dept-stat-value">{{ deptEmployees.length }}</span>
+                <span class="dept-stat-label">сотрудников</span>
+              </div>
+              <div class="dept-stat">
+                <span class="dept-stat-value">
+                  {{ Math.round(deptEmployees.reduce((sum, e) => sum + e.salary, 0) / deptEmployees.length).toLocaleString('ru-RU') }} ₽
+                </span>
+                <span class="dept-stat-label">средняя зарплата</span>
+              </div>
+              <div class="dept-stat">
+                <span class="dept-stat-value">
+                  {{ Math.round(deptEmployees.reduce((sum, e) => sum + e.age, 0) / deptEmployees.length) }}
+                </span>
+                <span class="dept-stat-label">средний возраст</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Демонстрация props -->
+      <section class="props-demo">
+        <h2>Демонстрация передачи props</h2>
+        <div class="demo-example">
+          <h3>Пример использования:</h3>
+          <div class="code-example">
+            <pre><code>// Родительский компонент передает данные:
+&lt;Employee 
+  :name="'Иван'"
+  :surname="'Петров'" 
+  :age="28"
+  :position="'Frontend Developer'"
+  :salary="120000"
+  :experience="5"
+  :department="'Разработка'"
+  :skills="['Vue.js', 'JavaScript', 'HTML/CSS']"
+/&gt;</code></pre>
+            
+            <pre><code>// Дочерний компонент принимает props:
+export default {
+  props: {
+    name: { type: String, required: true },
+    surname: { type: String, required: true },
+    age: { type: Number, required: true },
+    position: { type: String, default: 'Сотрудник' },
+    salary: { type: Number, default: 50000 },
+    experience: { type: Number, default: 1 },
+    department: { type: String, default: 'Общий отдел' },
+    skills: { type: Array, default: () => [] }
+  }
+}</code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-content">
+        <div class="footer-info">
+          <p>© {{ currentYear }} {{ companyName }}. Все права защищены.</p>
+          <p>Демонстрация работы с props в Vue.js</p>
+        </div>
+        <div class="footer-stats">
+          <p>Всего сотрудников: {{ totalEmployees }}</p>
+          <p>Общий фонд зарплат: {{ totalSalary.toLocaleString('ru-RU') }} ₽</p>
+        </div>
       </div>
-    </div>
+    </footer>
   </div>
 </template>
 
 <style>
-/* Стили для новой секции удаления объектов */
-.objects-removal-section {
-  margin-top: 40px;
-  padding: 25px;
-  background-color: #fffefb;
-  border-radius: 12px;
-  border: 1px solid #e8d4b2;
-  border-left: 4px solid #9c27b0;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.objects-removal-section h2 {
-  color: #9c27b0;
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  line-height: 1.6;
+  background-color: #f8fafc;
+  color: #1f2937;
+  transition: background-color 0.3s, color 0.3s;
 }
 
-.section-description {
-  text-align: center;
-  font-style: italic;
-  color: #5d4037;
-  margin-bottom: 30px;
-  padding: 15px !important;
-  background-color: #f3e5f5 !important;
-  border-left: 4px solid #9c27b0 !important;
+#app.dark-mode {
+  background-color: #111827;
+  color: #f3f4f6;
 }
 
-/* Статистика */
-.objects-stats {
-  margin-bottom: 30px;
+/* Header Styles */
+.app-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 2rem 1.5rem;
+  border-radius: 0 0 20px 20px;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 }
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
-  margin-top: 15px;
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
-.stat-card {
-  padding: 20px;
-  background-color: white;
+.logo-section h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.company-name {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.header-controls {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn-mode, .btn-help {
+  padding: 0.75rem 1.5rem;
+  border: none;
   border-radius: 10px;
-  border: 1px solid #e8d4b2;
-  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
   transition: all 0.3s;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 0.95rem;
 }
 
-.stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+.btn-mode:hover, .btn-help:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.header-stats {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #9c27b0;
-  margin-bottom: 10px;
+  font-size: 2.5rem;
+  font-weight: 800;
 }
 
 .stat-label {
-  font-size: 14px;
-  color: #8b7355;
+  font-size: 0.9rem;
+  opacity: 0.9;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
 
-/* Задания с объектами */
-.objects-task {
-  margin: 40px 0;
-  padding: 30px;
-  background-color: #f9f7f3;
+/* Main Content */
+.app-main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+}
+
+.welcome-section {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding: 2rem;
+  background-color: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.dark-mode .welcome-section {
+  background-color: #1f2937;
+}
+
+.welcome-section h2 {
+  color: #4f46e5;
+  margin-bottom: 1rem;
+  font-size: 2rem;
+}
+
+.dark-mode .welcome-section h2 {
+  color: #818cf8;
+}
+
+.stats-banner {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  margin-top: 1.5rem;
+  font-size: 1.1rem;
+}
+
+.stats-banner strong {
+  color: #10b981;
+}
+
+.dark-mode .stats-banner strong {
+  color: #34d399;
+}
+
+/* Instructions */
+.instructions {
+  background-color: #f0f9ff;
+  border-left: 4px solid #0ea5e9;
+  padding: 1.5rem;
   border-radius: 10px;
-  border-left: 4px solid #8b7355;
+  margin-bottom: 2rem;
 }
 
-.objects-task h3 {
-  color: #9c27b0;
-  margin-top: 0;
-  margin-bottom: 25px;
+.dark-mode .instructions {
+  background-color: #1e3a8a;
+  border-left-color: #38bdf8;
 }
 
-.task-description {
-  margin-bottom: 25px;
-  padding: 20px;
+.instructions h3 {
+  color: #0369a1;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dark-mode .instructions h3 {
+  color: #7dd3fc;
+}
+
+.instructions ol {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.instructions li {
+  margin-bottom: 1rem;
+  padding: 1rem;
   background-color: white;
   border-radius: 8px;
-  border: 1px solid #e8d4b2;
+  border: 1px solid #e5e7eb;
 }
 
-.task-description p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #5d4037 !important;
+.dark-mode .instructions li {
+  background-color: #1e293b;
+  border-color: #374151;
 }
 
-/* Формы добавления */
-.add-form {
-  margin: 25px 0;
-  padding: 25px;
+.instructions pre {
+  margin: 0.5rem 0;
+  padding: 1rem;
+  background-color: #1f2937;
+  color: #e5e7eb;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  border: 1px solid #374151;
+}
+
+.instructions code {
+  font-family: 'Courier New', monospace;
+}
+
+/* Form Styles */
+.add-employee-form {
   background-color: white;
-  border-radius: 8px;
-  border: 1px solid #e8d4b2;
+  border-radius: 15px;
+  padding: 2rem;
+  margin-bottom: 3rem;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
 }
 
-.add-form h4 {
-  margin-top: 0;
-  margin-bottom: 20px;
-  color: #8b7355;
+.dark-mode .add-employee-form {
+  background-color: #1f2937;
+}
+
+.add-employee-form h2 {
+  color: #7c3aed;
+  margin-bottom: 1.5rem;
+}
+
+.dark-mode .add-employee-form h2 {
+  color: #a78bfa;
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
 }
 
 .form-group {
@@ -1889,543 +772,421 @@ export default {
   flex-direction: column;
 }
 
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.dark-mode .form-group label {
+  color: #d1d5db;
+}
+
 .form-input, .form-select {
-  padding: 12px 15px;
-  border: 2px solid #d4c5a8;
-  border-radius: 6px;
-  font-size: 14px;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.3s;
   background-color: white;
-  color: #5d4037;
+  color: #1f2937;
+}
+
+.dark-mode .form-input, .dark-mode .form-select {
+  background-color: #374151;
+  border-color: #4b5563;
+  color: #f3f4f6;
 }
 
 .form-input:focus, .form-select:focus {
   outline: none;
-  border-color: #9c27b0;
+  border-color: #6366f1;
 }
 
-.form-add-btn {
-  background-color: #9c27b0;
+.skills-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.btn-add-skill-form {
+  background-color: #3b82f6;
   color: white;
-  padding: 12px 24px;
   border: none;
+  padding: 0.5rem 1rem;
   border-radius: 6px;
   cursor: pointer;
-  font-weight: 500;
-  transition: all 0.3s;
-  margin-top: 20px;
+  font-size: 0.9rem;
+  transition: background-color 0.3s;
 }
 
-.form-add-btn:hover {
-  background-color: #7b1fa2;
-  transform: translateY(-2px);
+.btn-add-skill-form:hover {
+  background-color: #2563eb;
 }
 
-/* Панель управления */
-.control-panel {
-  margin: 25px 0;
-  padding: 25px;
-  background-color: white;
+.skills-list-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 50px;
+  padding: 0.75rem;
+  border: 2px solid #e5e7eb;
   border-radius: 8px;
-  border: 1px solid #e8d4b2;
+  background-color: #f9fafb;
 }
 
-.search-filter {
+.dark-mode .skills-list-form {
+  background-color: #374151;
+  border-color: #4b5563;
+}
+
+.skill-tag-form {
+  background-color: #dbeafe;
+  color: #1e40af;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
   display: flex;
-  gap: 15px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-.search-input {
-  flex-grow: 1;
-  padding: 12px 15px;
-  border: 2px solid #d4c5a8;
-  border-radius: 6px;
-  min-width: 250px;
-}
-
-.filter-select {
-  padding: 12px 15px;
-  border: 2px solid #d4c5a8;
-  border-radius: 6px;
-  background-color: white;
-  min-width: 180px;
-}
-
-.bulk-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
   align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
 }
 
-.select-all-btn, .bulk-remove-btn, .conditional-remove-btn {
-  padding: 10px 20px;
+.dark-mode .skill-tag-form {
+  background-color: #1e3a8a;
+  color: #93c5fd;
+}
+
+.remove-skill-btn {
+  background: none;
   border: none;
-  border-radius: 6px;
+  color: #ef4444;
+  font-size: 1.2rem;
   cursor: pointer;
-  font-weight: 500;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.remove-skill-btn:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+}
+
+.no-skills {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.btn-submit {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
   transition: all 0.3s;
+  width: 100%;
 }
 
-.select-all-btn {
-  background-color: #2196f3;
-  color: white;
-}
-
-.select-all-btn:hover {
-  background-color: #0d8bf2;
-}
-
-.bulk-remove-btn {
-  background-color: #f56c6c;
-  color: white;
-}
-
-.bulk-remove-btn:hover:not(:disabled) {
-  background-color: #f44336;
+.btn-submit:hover {
   transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
 }
 
-.bulk-remove-btn:disabled {
-  background-color: #ddd;
-  cursor: not-allowed;
+/* Employees List */
+.employees-list {
+  margin-bottom: 3rem;
 }
 
-.conditional-remove-btn {
-  background-color: #ff9800;
-  color: white;
+.employees-list h2 {
+  color: #059669;
+  margin-bottom: 1.5rem;
 }
 
-.conditional-remove-btn:hover {
-  background-color: #f57c00;
-  transform: translateY(-2px);
+.dark-mode .employees-list h2 {
+  color: #34d399;
 }
 
-.status-removal {
+.employees-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+  gap: 2rem;
+}
+
+.employee-wrapper {
+  background-color: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s;
+}
+
+.dark-mode .employee-wrapper {
+  background-color: #1f2937;
+}
+
+.employee-wrapper:hover {
+  transform: translateY(-5px);
+}
+
+.employee-card-header {
   display: flex;
-  gap: 10px;
+  justify-content: space-between;
   align-items: center;
-  margin-left: auto;
+  padding: 1rem 1.5rem;
+  background-color: #f3f4f6;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.status-removal span {
-  color: #5d4037;
-  font-weight: 500;
+.dark-mode .employee-card-header {
+  background-color: #374151;
+  border-bottom-color: #4b5563;
 }
 
-.status-btn {
-  padding: 6px 12px;
+.employee-card-header h3 {
+  margin: 0;
+  color: #1f2937;
+}
+
+.dark-mode .employee-card-header h3 {
+  color: #f3f4f6;
+}
+
+.btn-remove-employee {
+  background: none;
   border: none;
-  border-radius: 4px;
+  color: #ef4444;
+  font-size: 1.5rem;
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 500;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.3s;
 }
 
-.status-btn.silver {
-  background-color: #c0c0c0;
+.btn-remove-employee:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Departments Stats */
+.departments-stats {
+  margin-bottom: 3rem;
+}
+
+.departments-stats h2 {
+  color: #dc2626;
+  margin-bottom: 1.5rem;
+}
+
+.dark-mode .departments-stats h2 {
+  color: #f87171;
+}
+
+.departments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.dept-card {
+  background-color: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  border-top: 4px solid;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.dark-mode .dept-card {
+  background-color: #1f2937;
+}
+
+.dept-card h3 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: #1f2937;
+}
+
+.dark-mode .dept-card h3 {
+  color: #f3f4f6;
+}
+
+.dept-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.dept-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.dept-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.dept-stat-label {
+  font-size: 0.8rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dark-mode .dept-stat-label {
+  color: #9ca3af;
+}
+
+/* Props Demo */
+.props-demo {
+  background-color: white;
+  border-radius: 15px;
+  padding: 2rem;
+  margin-bottom: 3rem;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.dark-mode .props-demo {
+  background-color: #1f2937;
+}
+
+.props-demo h2 {
+  color: #f59e0b;
+  margin-bottom: 1rem;
+}
+
+.dark-mode .props-demo h2 {
+  color: #fbbf24;
+}
+
+.demo-example h3 {
+  color: #4b5563;
+  margin-bottom: 1rem;
+}
+
+.dark-mode .demo-example h3 {
+  color: #d1d5db;
+}
+
+.code-example {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.code-example pre {
+  margin: 0;
+  padding: 1.5rem;
+  background-color: #1f2937;
+  color: #e5e7eb;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  border: 1px solid #374151;
+  min-height: 200px;
+}
+
+.code-example code {
+  font-family: 'Courier New', monospace;
+}
+
+/* Footer */
+.app-footer {
+  background-color: #1f2937;
   color: white;
+  padding: 3rem 1.5rem;
+  border-radius: 20px 20px 0 0;
+  margin-top: 3rem;
 }
 
-.status-btn.gold {
-  background-color: #ffd700;
-  color: #333;
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
 }
 
-.status-btn.platinum {
-  background-color: #e5e4e2;
-  color: #333;
-}
-
-.status-btn:hover {
+.footer-info p {
+  margin-bottom: 0.5rem;
   opacity: 0.9;
 }
 
-/* Таблицы */
-.table-container {
-  margin-top: 25px;
-  overflow-x: auto;
-  border: 1px solid #e8d4b2;
-  border-radius: 8px;
-  background-color: white;
+.footer-stats p {
+  margin-bottom: 0.5rem;
+  opacity: 0.9;
+  font-size: 0.95rem;
 }
 
-.objects-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 1000px;
+/* Responsive Design */
+@media (max-width: 768px) {
+  .header-content {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .header-stats {
+    gap: 2rem;
+  }
+  
+  .stat-value {
+    font-size: 2rem;
+  }
+  
+  .welcome-section h2 {
+    font-size: 1.5rem;
+  }
+  
+  .stats-banner {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .employees-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .code-example {
+    grid-template-columns: 1fr;
+  }
+  
+  .footer-content {
+    flex-direction: column;
+    text-align: center;
+  }
 }
 
-.objects-table th {
-  background-color: #f5f0e6;
-  color: #5d4037;
-  font-weight: 600;
-  text-align: left;
-  padding: 15px;
-  border-bottom: 2px solid #e8d4b2;
-}
-
-.objects-table td {
-  padding: 15px;
-  border-bottom: 1px solid #f0f0f0;
-  color: #5d4037;
-}
-
-.objects-table tbody tr:hover {
-  background-color: #f9f9f9;
-}
-
-.objects-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-/* Стили для строк таблицы */
-.objects-table tbody tr.silver {
-  background-color: #f8f9fa;
-}
-
-.objects-table tbody tr.gold {
-  background-color: #fffaf0;
-}
-
-.objects-table tbody tr.platinum {
-  background-color: #f0f8ff;
-}
-
-.objects-table tbody tr.junior {
-  background-color: #fff3e0;
-}
-
-.objects-table tbody tr.completed {
-  background-color: #f0f9eb;
-}
-
-.objects-table tbody tr.in-progress {
-  background-color: #e3f2fd;
-}
-
-.objects-table tbody tr.малый {
-  background-color: #f5f5f5;
-}
-
-.objects-table tbody tr.средний {
-  background-color: #f0f9eb;
-}
-
-.objects-table tbody tr.крупный {
-  background-color: #e3f2fd;
-}
-
-.objects-table tbody tr.флагманский {
-  background-color: #fff3e0;
-}
-
-/* Бейджи статусов */
-.status-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.status-badge.silver {
-  background-color: #c0c0c0;
-  color: white;
-}
-
-.status-badge.gold {
-  background-color: #ffd700;
-  color: #333;
-}
-
-.status-badge.platinum {
-  background-color: #e5e4e2;
-  color: #333;
-}
-
-.status-badge.в-ожидании {
-  background-color: #fff3cd;
-  color: #856404;
-}
-
-.status-badge.проектирование {
-  background-color: #cce5ff;
-  color: #004085;
-}
-
-.status-badge.в-производстве {
-  background-color: #d4edda;
-  color: #155724;
-}
-
-.status-badge.завершен {
-  background-color: #d1ecf1;
-  color: #0c5460;
-}
-
-.status-badge.artisan-status {
-  background-color: #d1c4e9;
-  color: #4527a0;
-}
-
-.size-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.size-badge.малый {
-  background-color: #e0e0e0;
-  color: #333;
-}
-
-.size-badge.средний {
-  background-color: #81c784;
-  color: white;
-}
-
-.size-badge.крупный {
-  background-color: #64b5f6;
-  color: white;
-}
-
-.size-badge.флагманский {
-  background-color: #ffb74d;
-  color: #333;
-}
-
-/* Кнопки в таблице */
-.table-remove-btn {
-  background-color: #f56c6c;
-  color: white;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 500;
-  transition: all 0.3s;
-  width: 100%;
-}
-
-.table-remove-btn:hover {
-  background-color: #f44336;
-  transform: translateY(-2px);
-}
-
-/* Сортируемые заголовки */
-.sortable {
-  cursor: pointer;
-  user-select: none;
-}
-
-.sortable:hover {
-  background-color: #e8d4b2;
-}
-
-/* Пустая таблица */
-.empty-table {
-  padding: 40px;
-  text-align: center;
-  color: #999;
-  font-style: italic;
-}
-
-/* История удалений объектов */
-.objects-history {
-  margin: 40px 0;
-  padding: 30px;
-  background-color: white;
-  border-radius: 8px;
-  border: 1px solid #e8d4b2;
-}
-
-.history-controls {
-  display: flex;
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.restore-btn, .reset-btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-}
-
-.restore-btn {
-  background-color: #4caf50;
-  color: white;
-}
-
-.restore-btn:hover {
-  background-color: #3d8b40;
-}
-
-.reset-btn {
-  background-color: #ff5722;
-  color: white;
-}
-
-.reset-btn:hover {
-  background-color: #e64a19;
-}
-
-.history-table {
-  overflow-x: auto;
-  border: 1px solid #e8d4b2;
-  border-radius: 6px;
-}
-
-.history-table table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 600px;
-}
-
-.history-table th {
-  background-color: #f5f0e6;
-  padding: 12px 15px;
-  color: #5d4037;
-  font-weight: 600;
-  text-align: left;
-}
-
-.history-table td {
-  padding: 12px 15px;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.history-table tbody tr:hover {
-  background-color: #f9f9f9;
-}
-
-.type-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  background-color: #e3f2fd;
-  color: #0d47a1;
-}
-
-.method-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.method-badge.single {
-  background-color: #fce4ec;
-  color: #880e4f;
-}
-
-.method-badge.bulk {
-  background-color: #fff3e0;
-  color: #e65100;
-}
-
-.method-badge.status {
-  background-color: #e8f5e9;
-  color: #1b5e20;
-}
-
-.method-badge.experience {
-  background-color: #e3f2fd;
-  color: #0d47a1;
-}
-
-.method-badge.completed {
-  background-color: #f3e5f5;
-  color: #4a148c;
-}
-
-.empty-history {
-  padding: 40px;
-  text-align: center;
-  border: 2px dashed #ddd;
-  border-radius: 6px;
-  color: #999;
-  font-style: italic;
-}
-
-/* Сравнение методов */
-.methods-comparison {
-  margin-top: 40px;
-}
-
-.comparison-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-  margin-top: 20px;
-}
-
-.method-card {
-  padding: 25px;
-  background-color: white;
-  border-radius: 8px;
-  border: 1px solid #e8d4b2;
-  border-top: 4px solid #9c27b0;
-}
-
-.method-card h4 {
-  margin-top: 0;
-  color: #9c27b0;
-}
-
-.method-card p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 10px 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #5d4037 !important;
-}
-
-.method-card code {
-  display: block;
-  background-color: #f5f5f5;
-  padding: 15px;
-  border-radius: 6px;
-  font-family: 'Courier New', monospace;
-  color: #333;
-  margin: 15px 0;
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-x: auto;
-  border: 1px solid #e0e0e0;
-}
-
-/* Общие стили для explanation */
-.explanation {
-  margin-top: 25px;
-  padding: 25px;
-  background-color: #e3f2fd;
-  border-radius: 8px;
-  border-left: 4px solid #2196f3;
-}
-
-.explanation h4 {
-  color: #5272a1;
-  margin-top: 0;
-}
-
-.explanation p {
-  background-color: white !important;
-  padding: 10px 15px !important;
-  margin: 8px 0 !important;
-  border-radius: 6px;
-  font-family: 'Courier New', monospace;
-  color: #5d4037 !important;
-  border: 1px solid #bbdefb !important;
+@media (max-width: 480px) {
+  .employees-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .employee-wrapper {
+    margin: 0 -1rem;
+    border-radius: 0;
+  }
 }
 </style>
