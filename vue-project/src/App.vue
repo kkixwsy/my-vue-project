@@ -2,306 +2,292 @@
 export default {
   name: 'App',
   data() {
-    // Получаем текущую дату
     const today = new Date();
     const currentDay = today.getDate();
     const currentMonth = today.getMonth() + 1;
     const currentYear = today.getFullYear();
     
     return {
-      // ... существующие данные остаются без изменений ...
-      styles: {
-        hidden: true
-      },
-      showStatus: 'скрыта',
-      isValid: true,
-      inputDisabled: true,
-      contactInfoDisabled: true,
-      contactInfo: '',
-      bagQuantity: 1,
-      checked: true,
-      selectedFeatures: [],
-      availableFeatures: [
-        // ... массив features ...
-      ],
-      textareaText: '',
-      wordsList: [],
-      selectedLanguage: '',
-      selectedCountry: '',
-      // ... остальные данные ...
+      // ... существующие данные ...
       
-      // НОВЫЕ ДАННЫЕ ДЛЯ МОДИФИКАТОРОВ КЛАВИШ
-      searchQuery: '',
-      searchResults: [],
-      ctrlClickText: '',
-      mouseButtonText: '',
-      selectedColor: '',
-      bagMaterials: [
-        { id: 'togo', name: 'Кожа Togo', color: 'Коричневый' },
-        { id: 'clemence', name: 'Кожа Clemence', color: 'Бежевый' },
-        { id: 'epsom', name: 'Кожа Epsom', color: 'Черный' },
-        { id: 'swift', name: 'Кожа Swift', color: 'Бордовый' },
-        { id: 'chevre', name: 'Кожа Chèvre', color: 'Синий' }
+      // НОВЫЕ ДАННЫЕ ДЛЯ ДОБАВЛЕНИЯ ЭЛЕМЕНТОВ В МАССИВ
+      wishlist: [
+        'Birkin 25 в коже Togo',
+        'Birkin 30 в коже Clemence',
+        'Birkin 35 в экзотической коже',
+        'Birkin 40 для путешествий'
       ],
-      shortcutsUsed: [],
-      isShiftPressed: false,
-      specialFeatures: [],
-      specialFeaturesList: [
-        'Ручная строчка',
+      newWishItem: '',
+      
+      desiredFeatures: [
+        'Ручная работа мастера',
         'Эксклюзивная фурнитура',
-        'Индивидуальное клеймо',
         'Шелковая подкладка',
-        'Дополнительный ремень',
-        'Сменные замки',
-        'Защитный чехол',
-        'Сертификат подлинности'
-      ]
+        'Индивидуальное клеймо'
+      ],
+      newFeature: '',
+      
+      priorityList: [
+        { id: 1, name: 'Срочный заказ', priority: 'Высокий' },
+        { id: 2, name: 'Стандартный заказ', priority: 'Средний' },
+        { id: 3, name: 'Долгосрочный заказ', priority: 'Низкий' }
+      ],
+      newOrderName: '',
+      selectedPriority: 'Средний',
+      
+      // Массив для демонстрации быстрого добавления
+      quickItems: [],
+      quickInput: '',
+      
+      // Массив для истории добавлений
+      additionHistory: [],
+      
+      // Массив для демонстрации добавления объектов
+      bagCollection: [
+        { id: 1, name: 'Birkin 25 Noir', year: '2023', material: 'Togo' },
+        { id: 2, name: 'Birkin 30 Gold', year: '2022', material: 'Clemence' },
+        { id: 3, name: 'Birkin 35 Rouge', year: '2021', material: 'Epsom' }
+      ],
+      newBagName: '',
+      newBagYear: '',
+      newBagMaterial: 'Togo'
     }
   },
   methods: {
-    // ... существующие методы остаются без изменений ...
-    toggleItem: function() {
-      this.styles.hidden = !this.styles.hidden;
-      this.showStatus = this.styles.hidden ? 'скрыта' : 'показана';
-    },
+    // ... существующие методы ...
     
-    toggleInputDisabled: function() {
-      this.inputDisabled = !this.inputDisabled;
-    },
+    // НОВЫЕ МЕТОДЫ ДЛЯ ДОБАВЛЕНИЯ ЭЛЕМЕНТОВ В МАССИВ
     
-    increaseQuantity: function() {
-      if (!this.inputDisabled && this.bagQuantity < 10) {
-        this.bagQuantity++;
+    // Задание 1: Добавление в конец списка (wishlist)
+    addToWishlist: function() {
+      if (this.newWishItem.trim() !== '') {
+        this.wishlist.push(this.newWishItem.trim());
+        this.recordAddition('В конец списка желаний', this.newWishItem.trim());
+        this.newWishItem = '';
       }
     },
     
-    decreaseQuantity: function() {
-      if (!this.inputDisabled && this.bagQuantity > 1) {
-        this.bagQuantity--;
+    addToWishlistEnter: function(event) {
+      if (event.key === 'Enter' && this.newWishItem.trim() !== '') {
+        this.addToWishlist();
       }
     },
     
-    resetQuantity: function() {
-      this.bagQuantity = 1;
-    },
-    
-    submitContactRequest: function() {
-      if (!this.contactInfoDisabled && this.contactInfo.trim() !== '') {
-        alert(`Ваш запрос на консультацию отправлен!\nКонтакты: ${this.contactInfo}\n\nМы свяжемся с вами в ближайшее время для обсуждения доступности сумок Birkin.`);
-        this.contactInfo = '';
+    // Задание 2: Добавление в начало списка (features)
+    addFeatureToBeginning: function() {
+      if (this.newFeature.trim() !== '') {
+        this.desiredFeatures.unshift(this.newFeature.trim());
+        this.recordAddition('В начало списка особенностей', this.newFeature.trim());
+        this.newFeature = '';
       }
     },
     
-    // НОВЫЕ МЕТОДЫ ДЛЯ МОДИФИКАТОРОВ КЛАВИШ
+    addFeatureEnter: function(event) {
+      if (event.key === 'Enter' && this.newFeature.trim() !== '') {
+        this.addFeatureToBeginning();
+      }
+    },
     
-    // Задание 1: Поиск материалов по нажатию Enter
-    handleSearch: function(event) {
-      // Вызывается только при нажатии Enter
-      if (this.searchQuery.trim()) {
-        const query = this.searchQuery.toLowerCase();
-        this.searchResults = this.bagMaterials.filter(material => 
-          material.name.toLowerCase().includes(query) || 
-          material.color.toLowerCase().includes(query)
-        );
+    // Дополнительные методы для демонстрации
+    
+    // Добавление с приоритетом
+    addPriorityOrder: function() {
+      if (this.newOrderName.trim() !== '') {
+        const newId = this.priorityList.length > 0 
+          ? Math.max(...this.priorityList.map(item => item.id)) + 1 
+          : 1;
         
-        if (this.searchResults.length === 0) {
-          this.searchResults = [{ id: 'no-results', name: 'Материалы не найдены', color: 'Попробуйте другой запрос' }];
-        }
+        this.priorityList.push({
+          id: newId,
+          name: this.newOrderName.trim(),
+          priority: this.selectedPriority
+        });
         
-        // Добавляем в историю использованных сочетаний
-        this.addShortcut('Enter', 'Поиск материалов');
-      } else {
-        this.searchResults = [];
+        this.recordAddition('Заказ с приоритетом', `${this.newOrderName.trim()} (${this.selectedPriority})`);
+        this.newOrderName = '';
       }
     },
     
-    clearSearch: function() {
-      this.searchQuery = '';
-      this.searchResults = [];
-      this.addShortcut('Esc', 'Очистка поиска');
-    },
-    
-    // Задание 2: Ctrl + клик для получения информации
-    handleCtrlClick: function(event) {
-      // Вызывается только при клике с зажатой клавишей Ctrl
-      const features = [
-        'Сумка изготавливается одним мастером от начала до конца',
-        'На создание одной сумки уходит 18-25 часов работы',
-        'Используются только натуральные материалы высшего качества',
-        'Каждая сумка имеет уникальный серийный номер',
-        'Ожидание в листе может достигать 6 лет'
-      ];
-      
-      const randomFeature = features[Math.floor(Math.random() * features.length)];
-      this.ctrlClickText = `💎 Эксклюзивная информация: ${randomFeature}`;
-      
-      this.addShortcut('Ctrl+Click', 'Показать эксклюзивную информацию');
-    },
-    
-    handleRightClick: function(event) {
-      event.preventDefault();
-      this.ctrlClickText = 'Для получения эксклюзивной информации нажмите с зажатой клавишей Ctrl';
-      this.addShortcut('Right Click', 'Показать подсказку');
-    },
-    
-    // Задание 3: Определение кнопки мыши
-    handleMouseClick: function(event) {
-      let buttonText = '';
-      
-      if (event.button === 0) {
-        buttonText = '🖱️ Левая кнопка: Добавлено в избранное';
-        this.addShortcut('Left Click', 'Добавить в избранное');
-      } else if (event.button === 1) {
-        buttonText = '🖱️ Средняя кнопка: Показать подробности';
-        this.addShortcut('Middle Click', 'Показать подробности');
-      } else if (event.button === 2) {
-        buttonText = '🖱️ Правая кнопка: Открыть меню настроек';
-        this.addShortcut('Right Click', 'Открыть меню');
-      }
-      
-      this.mouseButtonText = buttonText;
-      
-      // Для правой кнопки предотвращаем контекстное меню
-      if (event.button === 2) {
-        event.preventDefault();
+    // Быстрое добавление нескольких элементов
+    addQuickItem: function() {
+      if (this.quickInput.trim() !== '') {
+        this.quickItems.push(this.quickInput.trim());
+        this.quickInput = '';
       }
     },
     
-    handleColorSelect: function(event) {
-      this.selectedColor = event.target.value;
-      this.addShortcut('Click', 'Выбор цвета');
+    addMultipleItems: function() {
+      const items = ['Birkin Mini', 'Kelly 25', 'Constance 18', 'Picotin 22'];
+      items.forEach(item => {
+        this.quickItems.push(item);
+        this.recordAddition('Быстрое добавление', item);
+      });
+    },
+    
+    clearQuickItems: function() {
+      this.quickItems = [];
+    },
+    
+    // Удаление элементов из массивов
+    removeWishlistItem: function(index) {
+      const removedItem = this.wishlist[index];
+      this.wishlist.splice(index, 1);
+      this.recordRemoval('Из списка желаний', removedItem);
+    },
+    
+    removeFeature: function(index) {
+      const removedFeature = this.desiredFeatures[index];
+      this.desiredFeatures.splice(index, 1);
+      this.recordRemoval('Из списка особенностей', removedFeature);
+    },
+    
+    removePriorityOrder: function(id) {
+      const index = this.priorityList.findIndex(item => item.id === id);
+      if (index !== -1) {
+        const removedOrder = this.priorityList[index];
+        this.priorityList.splice(index, 1);
+        this.recordRemoval('Из списка заказов', removedOrder.name);
+      }
+    },
+    
+    // Добавление объектов в массив
+    addBagToCollection: function() {
+      if (this.newBagName.trim() !== '' && this.newBagYear.trim() !== '') {
+        const newId = this.bagCollection.length > 0 
+          ? Math.max(...this.bagCollection.map(bag => bag.id)) + 1 
+          : 1;
+        
+        const newBag = {
+          id: newId,
+          name: this.newBagName.trim(),
+          year: this.newBagYear.trim(),
+          material: this.newBagMaterial
+        };
+        
+        this.bagCollection.push(newBag);
+        this.recordAddition('В коллекцию сумок', newBag.name);
+        
+        // Сброс формы
+        this.newBagName = '';
+        this.newBagYear = '';
+        this.newBagMaterial = 'Togo';
+      }
+    },
+    
+    removeBagFromCollection: function(id) {
+      const index = this.bagCollection.findIndex(bag => bag.id === id);
+      if (index !== -1) {
+        const removedBag = this.bagCollection[index];
+        this.bagCollection.splice(index, 1);
+        this.recordRemoval('Из коллекции сумок', removedBag.name);
+      }
     },
     
     // Вспомогательные методы
-    addShortcut: function(shortcut, action) {
+    recordAddition: function(listName, item) {
       const timestamp = new Date().toLocaleTimeString();
-      this.shortcutsUsed.unshift({
-        shortcut: shortcut,
-        action: action,
-        time: timestamp
+      this.additionHistory.unshift({
+        action: 'Добавление',
+        list: listName,
+        item: item,
+        time: timestamp,
+        type: 'success'
       });
       
-      // Ограничиваем историю 10 записями
-      if (this.shortcutsUsed.length > 10) {
-        this.shortcutsUsed = this.shortcutsUsed.slice(0, 10);
+      // Ограничиваем историю 15 записями
+      if (this.additionHistory.length > 15) {
+        this.additionHistory = this.additionHistory.slice(0, 15);
       }
     },
     
-    // Обработка клавиши Shift
-    handleKeyDown: function(event) {
-      if (event.key === 'Shift') {
-        this.isShiftPressed = true;
-      }
+    recordRemoval: function(listName, item) {
+      const timestamp = new Date().toLocaleTimeString();
+      this.additionHistory.unshift({
+        action: 'Удаление',
+        list: listName,
+        item: item,
+        time: timestamp,
+        type: 'danger'
+      });
       
-      // Shift + S - быстрый поиск
-      if (event.shiftKey && event.key === 'S') {
-        event.preventDefault();
-        document.getElementById('searchInput')?.focus();
-        this.addShortcut('Shift+S', 'Быстрый поиск');
+      if (this.additionHistory.length > 15) {
+        this.additionHistory = this.additionHistory.slice(0, 15);
       }
+    },
+    
+    clearHistory: function() {
+      this.additionHistory = [];
+    },
+    
+    // Метод для демонстрации массива по умолчанию
+    resetToDefault: function() {
+      this.wishlist = [
+        'Birkin 25 в коже Togo',
+        'Birkin 30 в коже Clemence',
+        'Birkin 35 в экзотической коже',
+        'Birkin 40 для путешествий'
+      ];
       
-      // Shift + A - добавить все особенности
-      if (event.shiftKey && event.key === 'A') {
-        event.preventDefault();
-        this.specialFeatures = [...this.specialFeaturesList];
-        this.addShortcut('Shift+A', 'Добавить все особенности');
-      }
+      this.desiredFeatures = [
+        'Ручная работа мастера',
+        'Эксклюзивная фурнитура',
+        'Шелковая подкладка',
+        'Индивидуальное клеймо'
+      ];
       
-      // Shift + C - очистить особенности
-      if (event.shiftKey && event.key === 'C') {
-        event.preventDefault();
-        this.specialFeatures = [];
-        this.addShortcut('Shift+C', 'Очистить особенности');
-      }
-    },
-    
-    handleKeyUp: function(event) {
-      if (event.key === 'Shift') {
-        this.isShiftPressed = false;
-      }
-    },
-    
-    handleFeatureToggle: function(feature, event) {
-      if (event.shiftKey) {
-        // При зажатом Shift добавляем/удаляем все особенности
-        if (this.specialFeatures.includes(feature)) {
-          this.specialFeatures = [];
-        } else {
-          this.specialFeatures = [...this.specialFeaturesList];
-        }
-        this.addShortcut('Shift+Click', 'Переключить все особенности');
-      } else if (event.ctrlKey) {
-        // При зажатом Ctrl добавляем только эту особенность
-        if (!this.specialFeatures.includes(feature)) {
-          this.specialFeatures.push(feature);
-        }
-        this.addShortcut('Ctrl+Click', 'Добавить особенность');
-      } else {
-        // Обычный клик - переключаем одну особенность
-        const index = this.specialFeatures.indexOf(feature);
-        if (index > -1) {
-          this.specialFeatures.splice(index, 1);
-        } else {
-          this.specialFeatures.push(feature);
-        }
-        this.addShortcut('Click', 'Переключить особенность');
-      }
-    },
-    
-    // ... остальные существующие методы ...
+      this.priorityList = [
+        { id: 1, name: 'Срочный заказ', priority: 'Высокий' },
+        { id: 2, name: 'Стандартный заказ', priority: 'Средний' },
+        { id: 3, name: 'Долгосрочный заказ', priority: 'Низкий' }
+      ];
+      
+      this.recordAddition('Сброс', 'Все списки восстановлены до начального состояния');
+    }
   },
   computed: {
     // ... существующие computed свойства ...
     
-    // Новые computed свойства для модификаторов клавиш
-    searchStatus: function() {
-      if (!this.searchQuery) {
-        return 'Введите текст для поиска материалов';
-      }
-      if (this.searchResults.length === 0) {
-        return 'Результаты не найдены';
-      }
-      return `Найдено материалов: ${this.searchResults.length}`;
-    },
-    
-    selectedColorInfo: function() {
-      if (!this.selectedColor) {
-        return { name: 'Не выбран', description: 'Выберите цвет материала' };
-      }
-      
-      const material = this.bagMaterials.find(m => m.id === this.selectedColor);
-      if (material) {
-        return {
-          name: material.name,
-          description: `Эксклюзивная кожа цвета "${material.color}". Идеально подходит для сумок Birkin.`
-        };
-      }
-      return { name: 'Неизвестный материал', description: '' };
+    // Новые computed свойства
+    wishlistCount: function() {
+      return this.wishlist.length;
     },
     
     featuresCount: function() {
-      return this.specialFeatures.length;
+      return this.desiredFeatures.length;
     },
     
-    shiftStatus: function() {
-      return this.isShiftPressed ? 'Нажата' : 'Отпущена';
+    priorityCount: function() {
+      return this.priorityList.length;
     },
     
-    keyboardHint: function() {
-      return this.isShiftPressed 
-        ? '💡 Подсказка: Используйте сочетания клавиш Shift+S (поиск), Shift+A (добавить всё), Shift+C (очистить)'
-        : '💡 Удерживайте Shift для быстрых сочетаний клавиш';
+    quickItemsCount: function() {
+      return this.quickItems.length;
+    },
+    
+    collectionCount: function() {
+      return this.bagCollection.length;
+    },
+    
+    // Статистика по добавлениям
+    additionStats: function() {
+      const additions = this.additionHistory.filter(item => item.action === 'Добавление').length;
+      const removals = this.additionHistory.filter(item => item.action === 'Удаление').length;
+      
+      return {
+        additions: additions,
+        removals: removals,
+        total: this.additionHistory.length
+      };
+    },
+    
+    // Подсчет по приоритетам
+    priorityStats: function() {
+      const high = this.priorityList.filter(item => item.priority === 'Высокий').length;
+      const medium = this.priorityList.filter(item => item.priority === 'Средний').length;
+      const low = this.priorityList.filter(item => item.priority === 'Низкий').length;
+      
+      return { high, medium, low };
     }
-  },
-  mounted() {
-    // Добавляем обработчики клавиш для всего документа
-    window.addEventListener('keydown', this.handleKeyDown);
-    window.addEventListener('keyup', this.handleKeyUp);
-  },
-  beforeUnmount() {
-    // Удаляем обработчики при уничтожении компонента
-    window.removeEventListener('keydown', this.handleKeyDown);
-    window.removeEventListener('keyup', this.handleKeyUp);
   }
 }
 </script>
@@ -312,244 +298,434 @@ export default {
     
     <!-- Существующие секции -->
     <div class="disabled-section">
-      <!-- ... существующие задания по блокировке ... -->
+      <!-- ... -->
     </div>
     
-    <!-- НОВАЯ СЕКЦИЯ: МОДИФИКАТОРЫ КЛАВИШ -->
     <div class="key-modifiers-section">
-      <h2>Модификаторы клавиш в Vue</h2>
+      <!-- ... -->
+    </div>
+    
+    <!-- НОВАЯ СЕКЦИЯ: ДОБАВЛЕНИЕ ЭЛЕМЕНТОВ В МАССИВ -->
+    <div class="array-manipulation-section">
+      <h2>Управление массивами в Vue</h2>
       <p class="section-description">
-        Изучите работу модификаторов клавиш на примере конфигуратора сумки Birkin.
+        Изучите реактивное добавление элементов в массивы на примере управления списками Hermès.
       </p>
       
-      <!-- Индикатор состояния Shift -->
-      <div class="shift-indicator" :class="{ 'shift-active': isShiftPressed }">
-        <p>Состояние клавиши Shift: <strong>{{ shiftStatus }}</strong></p>
-        <p class="keyboard-hint">{{ keyboardHint }}</p>
+      <!-- Статистика -->
+      <div class="array-stats">
+        <div class="stat-card">
+          <h3>Статистика операций</h3>
+          <div class="stat-grid">
+            <div class="stat-item">
+              <span class="stat-label">Добавлений:</span>
+              <span class="stat-value">{{ additionStats.additions }}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Удалений:</span>
+              <span class="stat-value">{{ additionStats.removals }}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Всего операций:</span>
+              <span class="stat-value">{{ additionStats.total }}</span>
+            </div>
+          </div>
+        </div>
       </div>
       
-      <!-- Задание 1: Поиск по нажатию Enter -->
-      <div class="key-modifier-task">
-        <h3>Задание 1: Поиск материалов по нажатию Enter</h3>
+      <!-- Задание 1: Добавление в конец списка -->
+      <div class="array-task">
+        <h3>Задание 1: Список желаемых сумок Birkin (добавление в конец)</h3>
         
         <div class="task-description">
-          <p>Введите название материала или цвет для поиска в коллекции Hermès.</p>
-          <p>Для выполнения поиска нажмите клавишу <kbd>Enter</kbd>.</p>
-          <p>Для очистки результатов нажмите клавишу <kbd>Esc</kbd> или используйте кнопку "Очистить".</p>
+          <p>Добавляйте новые модели сумок Birkin в конец списка желаний.</p>
+          <p>Используйте кнопку "Добавить" или клавишу <kbd>Enter</kbd> для добавления.</p>
+          <p>Каждый новый элемент добавляется в <strong>конец</strong> массива с помощью метода <code>.push()</code>.</p>
         </div>
         
-        <div class="search-controls">
-          <div class="search-input-group">
-            <label class="search-label">
-              <span class="label-text">Поиск материалов Birkin:</span>
+        <div class="array-controls">
+          <div class="input-group">
+            <label class="input-label">
+              <span class="label-text">Новая модель Birkin:</span>
               <input 
                 type="text" 
-                v-model="searchQuery"
-                @keyup.enter="handleSearch"
-                @keyup.esc="clearSearch"
-                placeholder="Введите материал или цвет..."
-                class="search-input"
-                id="searchInput"
+                v-model="newWishItem"
+                @keyup.enter="addToWishlistEnter"
+                placeholder="Например: Birkin 25 в коже Crocodile"
+                class="array-input"
               >
             </label>
             
-            <div class="search-buttons">
-              <button 
-                @click="handleSearch"
-                class="search-btn"
-                :disabled="!searchQuery.trim()"
-              >
-                Найти (Enter)
-              </button>
-              <button 
-                @click="clearSearch"
-                class="clear-btn"
-              >
-                Очистить (Esc)
-              </button>
-            </div>
+            <button 
+              @click="addToWishlist"
+              :disabled="!newWishItem.trim()"
+              class="add-btn"
+            >
+              Добавить в конец списка
+            </button>
           </div>
           
-          <div class="search-status">
-            <p>{{ searchStatus }}</p>
-            <p>Используйте <kbd>Shift + S</kbd> для быстрого перехода к поиску</p>
+          <div class="array-info">
+            <p>Всего в списке: <span class="count-badge">{{ wishlistCount }}</span> элементов</p>
+            <p>Последний элемент: <span class="last-item">{{ wishlist[wishlist.length - 1] || 'список пуст' }}</span></p>
           </div>
         </div>
         
-        <!-- Результаты поиска -->
-        <div v-if="searchResults.length > 0" class="search-results">
-          <h4>Найденные материалы:</h4>
-          <div class="results-grid">
-            <div 
-              v-for="material in searchResults" 
-              :key="material.id"
-              class="material-card"
-              :class="{ 'no-results': material.id === 'no-results' }"
-            >
-              <h5>{{ material.name }}</h5>
-              <p>Цвет: {{ material.color }}</p>
-              <p v-if="material.id !== 'no-results'">Эксклюзивный материал для сумок Birkin</p>
-            </div>
+        <div class="array-display">
+          <h4>Список желаемых сумок Birkin:</h4>
+          
+          <div v-if="wishlist.length > 0" class="list-container">
+            <ul class="styled-list">
+              <li 
+                v-for="(item, index) in wishlist" 
+                :key="index"
+                class="list-item"
+              >
+                <span class="item-index">#{{ index + 1 }}</span>
+                <span class="item-content">{{ item }}</span>
+                <button 
+                  @click="removeWishlistItem(index)"
+                  class="remove-btn"
+                  title="Удалить из списка"
+                >
+                  ×
+                </button>
+              </li>
+            </ul>
+          </div>
+          
+          <div v-else class="empty-list">
+            <p>Список желаний пуст. Добавьте первую модель Birkin!</p>
           </div>
         </div>
         
         <div class="explanation">
           <h4>Как это работает:</h4>
-          <p>Модификатор <code>@keyup.enter</code> вызывает метод только при нажатии клавиши Enter.</p>
-          <p>Модификатор <code>@keyup.esc</code> реагирует на клавишу Escape.</p>
-          <p>Привязка <code>v-model="searchQuery"</code> обеспечивает реактивность ввода.</p>
+          <p>Метод <code>addToWishlist()</code> использует <code>this.wishlist.push(this.newWishItem)</code> для добавления в конец.</p>
+          <p>Директива <code>v-for="(item, index) in wishlist"</code> автоматически обновляет список при изменении массива.</p>
+          <p>Связка <code>v-model="newWishItem"</code> обеспечивает двустороннюю привязку данных.</p>
         </div>
       </div>
       
-      <!-- Задание 2: Ctrl + клик -->
-      <div class="key-modifier-task">
-        <h3>Задание 2: Эксклюзивная информация по Ctrl + клик</h3>
+      <!-- Задание 2: Добавление в начало списка -->
+      <div class="array-task">
+        <h3>Задание 2: Список желаемых особенностей (добавление в начало)</h3>
         
         <div class="task-description">
-          <p>Нажмите на ссылку с зажатой клавишей <kbd>Ctrl</kbd>, чтобы получить эксклюзивную информацию.</p>
-          <p>Попробуйте нажать правой кнопкой мыши для получения подсказки.</p>
+          <p>Добавляйте новые особенности в начало списка приоритетных характеристик.</p>
+          <p>Каждый новый элемент добавляется в <strong>начало</strong> массива с помощью метода <code>.unshift()</code>.</p>
+          <p>Это полезно, когда новые элементы более важны, чем старые.</p>
         </div>
         
-        <div class="ctrl-click-demo">
-          <div class="clickable-area">
-            <a 
-              href="#" 
-              @click.ctrl="handleCtrlClick"
-              @contextmenu="handleRightClick"
-              class="exclusive-link"
-            >
-              ✨ Получить эксклюзивную информацию о сумках Birkin
-              <span class="hint">(Ctrl + клик или правая кнопка мыши)</span>
-            </a>
-          </div>
-          
-          <div class="result-display">
-            <div v-if="ctrlClickText" class="ctrl-result">
-              <p>{{ ctrlClickText }}</p>
-              <p class="timestamp">Информация получена с использованием модификатора <code>.ctrl</code></p>
-            </div>
-            <div v-else class="no-result">
-              <p>Информация еще не получена. Нажмите на ссылку с зажатой клавишей Ctrl.</p>
-            </div>
-          </div>
-        </div>
-        
-        <div class="explanation">
-          <h4>Как это работает:</h4>
-          <p>Модификатор <code>@click.ctrl</code> вызывает обработчик только если клик был сделан с зажатой клавишей Ctrl.</p>
-          <p>Событие <code>@contextmenu</code> обрабатывает клик правой кнопкой мыши.</p>
-          <p>Метод <code>event.preventDefault()</code> предотвращает появление контекстного меню браузера.</p>
-        </div>
-      </div>
-      
-      <!-- Задание 3: Определение кнопки мыши -->
-      <div class="key-modifier-task">
-        <h3>Задание 3: Выбор цвета с определением кнопки мыши</h3>
-        
-        <div class="task-description">
-          <p>Кликните на цвет материала разными кнопками мыши для выполнения разных действий.</p>
-          <p>Попробуйте также использовать клавиши-модификаторы (Shift, Ctrl) при клике.</p>
-        </div>
-        
-        <div class="mouse-buttons-demo">
-          <div class="color-selector">
-            <h4>Выберите цвет материала:</h4>
-            <div class="color-options">
-              <div 
-                v-for="material in bagMaterials" 
-                :key="material.id"
-                @click="handleColorSelect"
-                @mousedown="handleMouseClick"
-                :data-value="material.id"
-                class="color-option"
-                :style="{ backgroundColor: getColorCode(material.color) }"
-                :title="`${material.name} (${material.color})`"
+        <div class="array-controls">
+          <div class="input-group">
+            <label class="input-label">
+              <span class="label-text">Новая особенность:</span>
+              <input 
+                type="text" 
+                v-model="newFeature"
+                @keyup.enter="addFeatureEnter"
+                placeholder="Например: Эксклюзивный цвет 2024 года"
+                class="array-input"
               >
-                <span class="color-name">{{ material.color }}</span>
-                <span class="material-name">{{ material.name }}</span>
-              </div>
-            </div>
+            </label>
             
-            <div class="selected-color-info">
-              <h4>Выбранный материал:</h4>
-              <div v-if="selectedColor" class="color-details">
-                <p><strong>Название:</strong> {{ selectedColorInfo.name }}</p>
-                <p><strong>Описание:</strong> {{ selectedColorInfo.description }}</p>
-              </div>
-              <p v-else>Выберите цвет материала кликом мыши</p>
-            </div>
+            <button 
+              @click="addFeatureToBeginning"
+              :disabled="!newFeature.trim()"
+              class="add-btn add-to-beginning"
+            >
+              Добавить в начало списка
+            </button>
           </div>
           
-          <div class="mouse-result">
-            <h4>Результат клика мыши:</h4>
-            <div v-if="mouseButtonText" class="button-result">
-              <p>{{ mouseButtonText }}</p>
-              <p class="instruction">
-                Левая кнопка: добавить в избранное<br>
-                Средняя кнопка: показать подробности<br>
-                Правая кнопка: открыть меню
-              </p>
-            </div>
-            <div v-else class="no-button-result">
-              <p>Кликните на любой цвет разными кнопками мыши</p>
-            </div>
+          <div class="array-info">
+            <p>Всего особенностей: <span class="count-badge">{{ featuresCount }}</span></p>
+            <p>Первый элемент: <span class="first-item">{{ desiredFeatures[0] || 'список пуст' }}</span></p>
           </div>
         </div>
         
-        <!-- Дополнительная демонстрация с модификаторами -->
-        <div class="modifiers-demo">
-          <h4>Дополнительно: Выбор особенностей с модификаторами</h4>
-          <p>Кликните на особенности с разными модификаторами:</p>
-          <ul class="features-modifiers-list">
-            <li 
-              v-for="feature in specialFeaturesList" 
-              :key="feature"
-              @click="handleFeatureToggle(feature, $event)"
-              :class="{ 'feature-selected': specialFeatures.includes(feature) }"
-              class="feature-item"
-            >
-              {{ feature }}
-              <span class="modifier-hint">
-                (клик: переключить, Ctrl+клик: добавить, Shift+клик: все)
-              </span>
-            </li>
-          </ul>
+        <div class="array-display">
+          <h4>Список желаемых особенностей:</h4>
           
-          <div class="features-summary">
-            <p>Выбрано особенностей: <strong>{{ featuresCount }}</strong> из {{ specialFeaturesList.length }}</p>
-            <p>Используйте <kbd>Shift + A</kbd> для добавления всех особенностей</p>
-            <p>Используйте <kbd>Shift + C</kbd> для очистки выбора</p>
+          <div v-if="desiredFeatures.length > 0" class="list-container">
+            <ul class="styled-list features-list">
+              <li 
+                v-for="(feature, index) in desiredFeatures" 
+                :key="index"
+                class="list-item"
+                :class="{ 'first-item-highlight': index === 0 }"
+              >
+                <span class="item-index">#{{ index + 1 }}</span>
+                <span class="item-content">{{ feature }}</span>
+                <span class="item-hint" v-if="index === 0">(самый приоритетный)</span>
+                <button 
+                  @click="removeFeature(index)"
+                  class="remove-btn"
+                  title="Удалить особенность"
+                >
+                  ×
+                </button>
+              </li>
+            </ul>
+          </div>
+          
+          <div v-else class="empty-list">
+            <p>Список особенностей пуст. Добавьте первую особенность!</p>
           </div>
         </div>
         
         <div class="explanation">
           <h4>Как это работает:</h4>
-          <p>Событие <code>@mousedown</code> определяет какая кнопка мыши была нажата.</p>
-          <p>Свойство <code>event.button</code> содержит код кнопки мыши (0 - левая, 1 - средняя, 2 - правая).</p>
-          <p>Можно комбинировать модификаторы: <code>@click.shift.ctrl</code> или проверять в методе через <code>event.shiftKey</code> и <code>event.ctrlKey</code>.</p>
+          <p>Метод <code>addFeatureToBeginning()</code> использует <code>this.desiredFeatures.unshift(this.newFeature)</code>.</p>
+          <p>Метод <code>.unshift()</code> добавляет элемент в начало массива, сдвигая существующие элементы.</p>
+          <p>Это демонстрирует разницу между <code>.push()</code> (конец) и <code>.unshift()</code> (начало).</p>
         </div>
       </div>
       
-      <!-- История использованных сочетаний клавиш -->
-      <div class="shortcuts-history">
-        <h3>История использованных сочетаний клавиш</h3>
-        <div v-if="shortcutsUsed.length > 0" class="history-list">
-          <div 
-            v-for="(item, index) in shortcutsUsed" 
-            :key="index"
-            class="history-item"
-          >
-            <span class="shortcut">{{ item.shortcut }}</span>
-            <span class="action">{{ item.action }}</span>
-            <span class="time">{{ item.time }}</span>
+      <!-- Дополнительные демонстрации -->
+      <div class="array-demos">
+        <h3>Дополнительные примеры работы с массивами</h3>
+        
+        <!-- Демо 1: Добавление объектов в массив -->
+        <div class="demo-task">
+          <h4>Добавление объектов в коллекцию сумок</h4>
+          
+          <div class="demo-controls">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Название модели:</label>
+                <input 
+                  type="text" 
+                  v-model="newBagName"
+                  placeholder="Birkin 30 Gold"
+                  class="demo-input"
+                >
+              </div>
+              
+              <div class="form-group">
+                <label>Год выпуска:</label>
+                <input 
+                  type="text" 
+                  v-model="newBagYear"
+                  placeholder="2024"
+                  class="demo-input"
+                >
+              </div>
+              
+              <div class="form-group">
+                <label>Материал:</label>
+                <select v-model="newBagMaterial" class="demo-select">
+                  <option value="Togo">Togo</option>
+                  <option value="Clemence">Clemence</option>
+                  <option value="Epsom">Epsom</option>
+                  <option value="Crocodile">Экзотическая кожа</option>
+                  <option value="Ostrich">Страусовая кожа</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <button 
+                  @click="addBagToCollection"
+                  :disabled="!newBagName.trim() || !newBagYear.trim()"
+                  class="demo-add-btn"
+                >
+                  Добавить в коллекцию
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="demo-display">
+            <div v-if="bagCollection.length > 0" class="collection-grid">
+              <div 
+                v-for="bag in bagCollection" 
+                :key="bag.id"
+                class="collection-card"
+              >
+                <h5>{{ bag.name }}</h5>
+                <p>Год: {{ bag.year }}</p>
+                <p>Материал: {{ bag.material }}</p>
+                <p>ID: {{ bag.id }}</p>
+                <button 
+                  @click="removeBagFromCollection(bag.id)"
+                  class="card-remove-btn"
+                >
+                  Удалить
+                </button>
+              </div>
+            </div>
+            <div v-else class="empty-collection">
+              <p>Коллекция пуста. Добавьте первую сумку!</p>
+            </div>
           </div>
         </div>
-        <div v-else class="no-history">
-          <p>Сочетания клавиш еще не использовались</p>
+        
+        <!-- Демо 2: Быстрое добавление -->
+        <div class="demo-task">
+          <h4>Быстрое добавление элементов</h4>
+          
+          <div class="quick-add-controls">
+            <input 
+              type="text" 
+              v-model="quickInput"
+              @keyup.enter="addQuickItem"
+              placeholder="Быстрое добавление..."
+              class="quick-input"
+            >
+            <button @click="addQuickItem" class="quick-add-btn">+</button>
+            <button @click="addMultipleItems" class="multiple-add-btn">Добавить несколько</button>
+            <button @click="clearQuickItems" class="clear-btn">Очистить</button>
+          </div>
+          
+          <div class="quick-display">
+            <p>Количество элементов: {{ quickItemsCount }}</p>
+            <div v-if="quickItems.length > 0" class="quick-items">
+              <span 
+                v-for="(item, index) in quickItems" 
+                :key="index"
+                class="quick-item"
+              >
+                {{ item }}
+              </span>
+            </div>
+          </div>
         </div>
-        <button @click="shortcutsUsed = []" class="clear-history-btn">
-          Очистить историю
-        </button>
+        
+        <!-- Демо 3: Приоритетный список -->
+        <div class="demo-task">
+          <h4>Список заказов по приоритету</h4>
+          
+          <div class="priority-controls">
+            <input 
+              type="text" 
+              v-model="newOrderName"
+              @keyup.enter="addPriorityOrder"
+              placeholder="Название заказа"
+              class="priority-input"
+            >
+            
+            <select v-model="selectedPriority" class="priority-select">
+              <option value="Высокий">Высокий приоритет</option>
+              <option value="Средний">Средний приоритет</option>
+              <option value="Низкий">Низкий приоритет</option>
+            </select>
+            
+            <button 
+              @click="addPriorityOrder"
+              :disabled="!newOrderName.trim()"
+              class="priority-add-btn"
+            >
+              Добавить заказ
+            </button>
+          </div>
+          
+          <div class="priority-stats">
+            <p>Статистика приоритетов:</p>
+            <div class="priority-badges">
+              <span class="priority-badge high">Высокий: {{ priorityStats.high }}</span>
+              <span class="priority-badge medium">Средний: {{ priorityStats.medium }}</span>
+              <span class="priority-badge low">Низкий: {{ priorityStats.low }}</span>
+            </div>
+          </div>
+          
+          <div class="priority-display">
+            <div v-if="priorityList.length > 0" class="priority-table">
+              <div class="table-header">
+                <span>ID</span>
+                <span>Название заказа</span>
+                <span>Приоритет</span>
+                <span>Действия</span>
+              </div>
+              
+              <div 
+                v-for="order in priorityList" 
+                :key="order.id"
+                class="table-row"
+                :class="{
+                  'high-priority': order.priority === 'Высокий',
+                  'medium-priority': order.priority === 'Средний',
+                  'low-priority': order.priority === 'Низкий'
+                }"
+              >
+                <span>{{ order.id }}</span>
+                <span>{{ order.name }}</span>
+                <span class="priority-indicator">{{ order.priority }}</span>
+                <span>
+                  <button 
+                    @click="removePriorityOrder(order.id)"
+                    class="table-remove-btn"
+                  >
+                    Удалить
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- История операций -->
+      <div class="operations-history">
+        <h3>История операций с массивами</h3>
+        
+        <div class="history-controls">
+          <button @click="clearHistory" class="history-clear-btn">
+            Очистить историю
+          </button>
+          <button @click="resetToDefault" class="reset-default-btn">
+            Восстановить списки
+          </button>
+        </div>
+        
+        <div v-if="additionHistory.length > 0" class="history-list">
+          <div 
+            v-for="(record, index) in additionHistory" 
+            :key="index"
+            class="history-record"
+            :class="record.type"
+          >
+            <span class="record-time">{{ record.time }}</span>
+            <span class="record-action" :class="record.type">{{ record.action }}</span>
+            <span class="record-list">{{ record.list }}</span>
+            <span class="record-item">{{ record.item }}</span>
+          </div>
+        </div>
+        
+        <div v-else class="no-history">
+          <p>История операций пуста</p>
+        </div>
+      </div>
+      
+      <!-- Объяснение ключевых моментов -->
+      <div class="key-concepts">
+        <h3>Ключевые концепции работы с массивами в Vue</h3>
+        
+        <div class="concepts-grid">
+          <div class="concept-card">
+            <h4>Метод .push()</h4>
+            <p>Добавляет один или несколько элементов в <strong>конец</strong> массива</p>
+            <code>this.items.push(newItem)</code>
+          </div>
+          
+          <div class="concept-card">
+            <h4>Метод .unshift()</h4>
+            <p>Добавляет один или несколько элементов в <strong>начало</strong> массива</p>
+            <code>this.items.unshift(newItem)</code>
+          </div>
+          
+          <div class="concept-card">
+            <h4>Метод .splice()</h4>
+            <p>Изменяет содержимое массива, удаляя или заменяя существующие элементы</p>
+            <code>this.items.splice(index, 1)</code>
+          </div>
+          
+          <div class="concept-card">
+            <h4>Реактивность Vue</h4>
+            <p>Vue автоматически отслеживает изменения массива и обновляет DOM</p>
+            <code>v-for="item in items"</code>
+          </div>
+        </div>
       </div>
     </div>
     
@@ -559,14 +735,18 @@ export default {
 </template>
 
 <style>
-/* Стили для новой секции модификаторов клавиш */
-.key-modifiers-section {
+/* Стили для новой секции массивов */
+.array-manipulation-section {
   margin-top: 40px;
   padding: 25px;
   background-color: #fffefb;
   border-radius: 12px;
   border: 1px solid #e8d4b2;
-  border-left: 4px solid #2196f3;
+  border-left: 4px solid #4caf50;
+}
+
+.array-manipulation-section h2 {
+  color: #4caf50;
 }
 
 .section-description {
@@ -575,41 +755,53 @@ export default {
   color: #5d4037;
   margin-bottom: 30px;
   padding: 15px !important;
-  background-color: #e3f2fd !important;
-  border-left: 4px solid #2196f3 !important;
+  background-color: #f0f9eb !important;
+  border-left: 4px solid #4caf50 !important;
 }
 
-.shift-indicator {
-  padding: 15px 25px;
-  margin-bottom: 25px;
-  background-color: #f0f9eb;
+/* Статистика */
+.array-stats {
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  padding: 20px;
+  background-color: white;
+  border-radius: 10px;
+  border: 1px solid #e8d4b2;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-top: 15px;
+}
+
+.stat-item {
+  padding: 15px;
+  background-color: #f5f0e6;
   border-radius: 8px;
-  border: 2px solid #c2e7b0;
-  transition: all 0.3s;
+  text-align: center;
 }
 
-.shift-active {
-  background-color: #fff3cd !important;
-  border-color: #ffc107 !important;
-  animation: pulse 1.5s infinite;
+.stat-label {
+  display: block;
+  font-size: 14px;
+  color: #8b7355;
+  margin-bottom: 5px;
 }
 
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4); }
-  70% { box-shadow: 0 0 0 10px rgba(255, 193, 7, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+.stat-value {
+  display: block;
+  font-size: 24px;
+  font-weight: bold;
+  color: #4caf50;
 }
 
-.keyboard-hint {
-  margin-top: 10px !important;
-  padding: 10px !important;
-  background-color: rgba(255, 255, 255, 0.8) !important;
-  border-radius: 6px;
-  font-size: 14px !important;
-  color: #5d4037 !important;
-}
-
-.key-modifier-task {
+/* Задания с массивами */
+.array-task {
   margin: 30px 0;
   padding: 25px;
   background-color: #f9f7f3;
@@ -617,8 +809,8 @@ export default {
   border-left: 4px solid #8b7355;
 }
 
-.key-modifier-task h3 {
-  color: #2196f3;
+.array-task h3 {
+  color: #4caf50;
   margin-top: 0;
 }
 
@@ -635,23 +827,8 @@ export default {
   color: #5d4037 !important;
 }
 
-kbd {
-  background-color: #f5f5f5;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  box-shadow: 0 1px 0 rgba(0,0,0,0.2);
-  color: #333;
-  display: inline-block;
-  font-size: 0.85em;
-  font-weight: 700;
-  line-height: 1;
-  padding: 2px 6px;
-  white-space: nowrap;
-  margin: 0 3px;
-}
-
-/* Стили для задания 1: Поиск */
-.search-controls {
+/* Элементы управления */
+.array-controls {
   margin: 25px 0;
   padding: 25px;
   background-color: white;
@@ -659,21 +836,21 @@ kbd {
   border: 1px solid #e8d4b2;
 }
 
-.search-input-group {
+.input-group {
   margin-bottom: 20px;
 }
 
-.search-label {
+.input-label {
   display: flex;
   flex-direction: column;
   margin-bottom: 20px;
 }
 
-.search-input {
+.array-input {
   padding: 14px 16px;
   border: 2px solid #d4c5a8;
   border-radius: 8px;
-  font-size: 18px;
+  font-size: 16px;
   font-family: 'Arial', sans-serif;
   background-color: white;
   color: #5d4037;
@@ -681,174 +858,54 @@ kbd {
   transition: all 0.3s;
 }
 
-.search-input:focus {
+.array-input:focus {
   outline: none;
-  border-color: #2196f3;
-  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+  border-color: #4caf50;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
 }
 
-.search-buttons {
-  display: flex;
-  gap: 15px;
-  margin-top: 20px;
-}
-
-.search-btn, .clear-btn {
+.add-btn {
+  background-color: #4caf50;
+  color: white;
   padding: 12px 24px;
-  border-radius: 8px;
   border: none;
+  border-radius: 8px;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s;
+  margin-top: 15px;
 }
 
-.search-btn {
-  background-color: #2196f3;
-  color: white;
-}
-
-.search-btn:hover:not(:disabled) {
-  background-color: #0d8bf2;
+.add-btn:hover:not(:disabled) {
+  background-color: #3d8b40;
   transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
 }
 
-.search-btn:disabled {
+.add-btn:disabled {
   background-color: #ddd;
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-.clear-btn {
-  background-color: #f5f5f5;
-  color: #5d4037;
-  border: 1px solid #ddd;
+.add-to-beginning {
+  background-color: #2196f3;
 }
 
-.clear-btn:hover {
-  background-color: #e0e0e0;
-  transform: translateY(-2px);
+.add-to-beginning:hover:not(:disabled) {
+  background-color: #0d8bf2;
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.2);
 }
 
-.search-status {
+.array-info {
   padding: 15px;
-  background-color: #e3f2fd;
-  border-radius: 6px;
-  border-left: 4px solid #2196f3;
-}
-
-.search-status p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #0d47a1 !important;
-}
-
-.search-results {
-  margin-top: 25px;
-}
-
-.results-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 20px;
-  margin-top: 20px;
-}
-
-.material-card {
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-  border: 2px solid #e8d4b2;
-  transition: all 0.3s;
-}
-
-.material-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-  border-color: #a0522d;
-}
-
-.material-card h5 {
-  margin-top: 0;
-  color: #8b7355;
-  font-size: 16px;
-}
-
-.material-card p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  font-size: 14px !important;
-  color: #5d4037 !important;
-}
-
-.no-results {
-  grid-column: 1 / -1;
-  text-align: center;
-  background-color: #fff3cd !important;
-  border-color: #ffc107 !important;
-}
-
-/* Стили для задания 2: Ctrl + клик */
-.ctrl-click-demo {
-  margin: 25px 0;
-}
-
-.clickable-area {
-  margin-bottom: 25px;
-}
-
-.exclusive-link {
-  display: inline-block;
-  padding: 20px 30px;
-  background: linear-gradient(135deg, #8b7355, #a0522d);
-  color: white;
-  text-decoration: none;
-  border-radius: 10px;
-  font-size: 18px;
-  font-weight: 500;
-  transition: all 0.3s;
-  text-align: center;
-  box-shadow: 0 4px 15px rgba(139, 115, 85, 0.3);
-}
-
-.exclusive-link:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 20px rgba(139, 115, 85, 0.4);
-  background: linear-gradient(135deg, #a0522d, #8b7355);
-}
-
-.hint {
-  display: block;
-  font-size: 14px;
-  margin-top: 10px;
-  opacity: 0.9;
-  font-style: italic;
-}
-
-.result-display {
-  min-height: 120px;
-}
-
-.ctrl-result {
-  padding: 25px;
   background-color: #f0f9eb;
-  border-radius: 8px;
-  border-left: 4px solid #67c23a;
-  animation: fadeIn 0.5s;
+  border-radius: 6px;
+  border-left: 4px solid #4caf50;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.ctrl-result p {
+.array-info p {
   background-color: transparent !important;
   padding: 5px 0 !important;
   margin: 0 !important;
@@ -857,318 +914,601 @@ kbd {
   color: #3c763d !important;
 }
 
-.timestamp {
-  font-size: 14px !important;
-  color: #8b7355 !important;
-  font-style: italic;
-  margin-top: 10px !important;
-}
-
-.no-result {
-  padding: 30px;
-  background-color: #f5f5f5;
-  border-radius: 8px;
-  text-align: center;
-  border: 2px dashed #ddd;
-}
-
-.no-result p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #999 !important;
-  font-style: italic;
-}
-
-/* Стили для задания 3: Кнопки мыши */
-.mouse-buttons-demo {
-  margin: 25px 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px;
-}
-
-@media (max-width: 768px) {
-  .mouse-buttons-demo {
-    grid-template-columns: 1fr;
-  }
-}
-
-.color-selector, .mouse-result {
-  padding: 25px;
-  background-color: white;
-  border-radius: 8px;
-  border: 1px solid #e8d4b2;
-}
-
-.color-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 15px;
-  margin: 20px 0;
-}
-
-.color-option {
-  height: 120px;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 10px;
-  cursor: pointer;
-  transition: all 0.3s;
-  border: 3px solid transparent;
-  position: relative;
-  overflow: hidden;
-}
-
-.color-option:hover {
-  transform: scale(1.05);
-  border-color: #a0522d;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-}
-
-.color-option:active {
-  transform: scale(0.98);
-}
-
-.color-name {
-  font-weight: bold;
+.count-badge {
+  display: inline-block;
+  background-color: #4caf50;
   color: white;
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  padding: 2px 8px;
+  border-radius: 12px;
   font-size: 14px;
+  font-weight: bold;
+  margin: 0 5px;
 }
 
-.material-name {
-  font-size: 12px;
-  color: rgba(255,255,255,0.9);
-  margin-top: 5px;
-}
-
-.selected-color-info {
-  margin-top: 25px;
-  padding: 20px;
-  background-color: #f5f0e6;
-  border-radius: 8px;
-}
-
-.color-details p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #5d4037 !important;
-}
-
-.button-result {
-  padding: 20px;
-  background-color: #e3f2fd;
-  border-radius: 8px;
-  border-left: 4px solid #2196f3;
-  animation: fadeIn 0.5s;
-}
-
-.button-result p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #0d47a1 !important;
-}
-
-.instruction {
-  font-size: 14px !important;
-  color: #5d4037 !important;
-  margin-top: 15px !important;
-  padding-top: 15px !important;
-  border-top: 1px solid #90caf9 !important;
-}
-
-.no-button-result {
-  padding: 30px;
-  background-color: #f5f5f5;
-  border-radius: 8px;
-  text-align: center;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.no-button-result p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #999 !important;
+.last-item, .first-item {
+  font-weight: bold;
+  color: #a0522d;
   font-style: italic;
 }
 
-/* Стили для демонстрации модификаторов */
-.modifiers-demo {
-  margin-top: 30px;
-  padding: 25px;
-  background-color: #f5f0e6;
-  border-radius: 8px;
-  border: 1px solid #e8d4b2;
+/* Отображение списков */
+.array-display {
+  margin: 25px 0;
 }
 
-.features-modifiers-list {
+.list-container {
+  margin-top: 20px;
+}
+
+.styled-list {
   list-style: none;
   padding: 0;
-  margin: 20px 0;
+  margin: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e8d4b2;
 }
 
-.feature-item {
-  padding: 15px 20px;
-  margin: 10px 0;
-  background-color: white;
-  border-radius: 6px;
-  border: 2px solid #e8d4b2;
-  cursor: pointer;
-  transition: all 0.3s;
+.list-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  padding: 15px 20px;
+  background-color: white;
+  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.3s;
+  position: relative;
 }
 
-.feature-item:hover {
-  border-color: #2196f3;
-  background-color: #e3f2fd;
+.list-item:hover {
+  background-color: #f9f9f9;
   transform: translateX(5px);
 }
 
-.feature-selected {
-  background-color: #f0f9eb !important;
-  border-color: #67c23a !important;
+.list-item:last-child {
+  border-bottom: none;
 }
 
-.modifier-hint {
+.item-index {
+  background-color: #f5f0e6;
+  color: #8b7355;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-right: 15px;
+  flex-shrink: 0;
+}
+
+.item-content {
+  flex-grow: 1;
+  color: #5d4037;
+  font-size: 16px;
+}
+
+.item-hint {
   font-size: 12px;
   color: #8b7355;
   font-style: italic;
+  margin-right: 15px;
 }
 
-.features-summary {
-  padding: 20px;
+.remove-btn {
+  background-color: #f56c6c;
+  color: white;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  flex-shrink: 0;
+}
+
+.remove-btn:hover {
+  background-color: #f44336;
+  transform: scale(1.1);
+}
+
+.first-item-highlight {
+  background-color: #e3f2fd !important;
+  border-left: 4px solid #2196f3 !important;
+}
+
+.first-item-highlight .item-index {
+  background-color: #2196f3 !important;
+  color: white !important;
+}
+
+.empty-list {
+  padding: 40px;
+  text-align: center;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+  border: 2px dashed #ddd;
+}
+
+.empty-list p {
+  background-color: transparent !important;
+  padding: 5px 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #999 !important;
+  font-style: italic;
+}
+
+.features-list .list-item {
+  padding-left: 60px;
+}
+
+/* Демонстрационные блоки */
+.array-demos {
+  margin: 40px 0;
+}
+
+.demo-task {
+  margin: 30px 0;
+  padding: 25px;
   background-color: white;
+  border-radius: 8px;
+  border: 1px solid #e8d4b2;
+}
+
+.demo-task h4 {
+  color: #8b7355;
+  margin-top: 0;
+}
+
+/* Форма добавления объектов */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #5d4037;
+}
+
+.demo-input, .demo-select {
+  padding: 10px 12px;
+  border: 1px solid #d4c5a8;
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: white;
+  color: #5d4037;
+}
+
+.demo-input:focus, .demo-select:focus {
+  outline: none;
+  border-color: #4caf50;
+}
+
+.demo-add-btn {
+  background-color: #2196f3;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 24px;
+}
+
+.demo-add-btn:hover:not(:disabled) {
+  background-color: #0d8bf2;
+}
+
+/* Коллекция сумок */
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.collection-card {
+  padding: 20px;
+  background-color: #f5f0e6;
+  border-radius: 8px;
+  border: 1px solid #e8d4b2;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.collection-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.collection-card h5 {
+  margin-top: 0;
+  color: #a0522d;
+}
+
+.collection-card p {
+  background-color: transparent !important;
+  padding: 3px 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+}
+
+.card-remove-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: #f56c6c;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.empty-collection {
+  padding: 30px;
+  text-align: center;
+  background-color: #f5f5f5;
   border-radius: 8px;
   margin-top: 20px;
 }
 
-.features-summary p {
+/* Быстрое добавление */
+.quick-add-controls {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+  align-items: center;
+}
+
+.quick-input {
+  flex-grow: 1;
+  padding: 10px 12px;
+  border: 1px solid #d4c5a8;
+  border-radius: 6px;
+}
+
+.quick-add-btn, .multiple-add-btn, .clear-btn {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.quick-add-btn {
+  background-color: #4caf50;
+  color: white;
+  font-size: 18px;
+  width: 40px;
+}
+
+.multiple-add-btn {
+  background-color: #2196f3;
+  color: white;
+}
+
+.clear-btn {
+  background-color: #f56c6c;
+  color: white;
+}
+
+.quick-display {
+  margin-top: 20px;
+}
+
+.quick-display p {
   background-color: transparent !important;
   padding: 5px 0 !important;
   margin: 0 !important;
   border: none !important;
   box-shadow: none !important;
-  color: #5d4037 !important;
 }
 
-/* История сочетаний клавиш */
-.shortcuts-history {
-  margin-top: 40px;
+.quick-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.quick-item {
+  background-color: #e3f2fd;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  border: 1px solid #bbdefb;
+}
+
+/* Приоритетный список */
+.priority-controls {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+  align-items: flex-end;
+}
+
+.priority-input {
+  flex-grow: 1;
+  padding: 10px 12px;
+  border: 1px solid #d4c5a8;
+  border-radius: 6px;
+}
+
+.priority-select {
+  padding: 10px 12px;
+  border: 1px solid #d4c5a8;
+  border-radius: 6px;
+  background-color: white;
+}
+
+.priority-add-btn {
+  background-color: #ff9800;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.priority-add-btn:hover:not(:disabled) {
+  background-color: #f57c00;
+}
+
+.priority-stats {
+  margin: 20px 0;
+  padding: 15px;
+  background-color: #f5f0e6;
+  border-radius: 8px;
+}
+
+.priority-badges {
+  display: flex;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.priority-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.priority-badge.high {
+  background-color: #f56c6c;
+  color: white;
+}
+
+.priority-badge.medium {
+  background-color: #ff9800;
+  color: white;
+}
+
+.priority-badge.low {
+  background-color: #4caf50;
+  color: white;
+}
+
+.priority-table {
+  border: 1px solid #e8d4b2;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 20px;
+}
+
+.table-header {
+  display: grid;
+  grid-template-columns: 80px 1fr 150px 100px;
+  background-color: #8b7355;
+  color: white;
+  padding: 15px 20px;
+  font-weight: 500;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 150px 100px;
+  padding: 15px 20px;
+  background-color: white;
+  border-bottom: 1px solid #f0f0f0;
+  align-items: center;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.high-priority {
+  background-color: #ffebee !important;
+  border-left: 4px solid #f56c6c;
+}
+
+.medium-priority {
+  background-color: #fff3e0 !important;
+  border-left: 4px solid #ff9800;
+}
+
+.low-priority {
+  background-color: #e8f5e9 !important;
+  border-left: 4px solid #4caf50;
+}
+
+.priority-indicator {
+  font-weight: bold;
+}
+
+.table-remove-btn {
+  background-color: #f56c6c;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* История операций */
+.operations-history {
+  margin: 40px 0;
   padding: 25px;
   background-color: white;
   border-radius: 8px;
   border: 1px solid #e8d4b2;
 }
 
-.history-list {
-  margin: 20px 0;
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.history-item {
+.history-controls {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 20px;
-  margin: 8px 0;
-  background-color: #f9f9f9;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.history-clear-btn, .reset-default-btn {
+  padding: 10px 20px;
+  border: none;
   border-radius: 6px;
-  border-left: 4px solid #a0522d;
-  transition: all 0.3s;
+  cursor: pointer;
 }
 
-.history-item:hover {
-  background-color: #f5f0e6;
-  transform: translateX(5px);
+.history-clear-btn {
+  background-color: #f56c6c;
+  color: white;
 }
 
-.shortcut {
-  font-weight: bold;
-  color: #a0522d;
-  font-family: 'Courier New', monospace;
-  background-color: #f5f5f5;
-  padding: 2px 8px;
-  border-radius: 4px;
-  border: 1px solid #ddd;
+.reset-default-btn {
+  background-color: #2196f3;
+  color: white;
 }
 
-.action {
-  color: #5d4037;
-  flex-grow: 1;
-  margin: 0 20px;
+.history-list {
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid #e8d4b2;
+  border-radius: 8px;
 }
 
-.time {
+.history-record {
+  display: grid;
+  grid-template-columns: 100px 100px 200px 1fr;
+  gap: 15px;
+  padding: 15px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  align-items: center;
+}
+
+.history-record:last-child {
+  border-bottom: none;
+}
+
+.history-record.success {
+  background-color: #f0f9eb;
+}
+
+.history-record.danger {
+  background-color: #ffebee;
+}
+
+.record-time {
   font-size: 12px;
   color: #8b7355;
+}
+
+.record-action {
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.record-action.success {
+  background-color: #67c23a;
+  color: white;
+}
+
+.record-action.danger {
+  background-color: #f56c6c;
+  color: white;
+}
+
+.record-list {
+  color: #5d4037;
   font-style: italic;
 }
 
+.record-item {
+  color: #a0522d;
+  font-weight: 500;
+}
+
 .no-history {
-  padding: 30px;
+  padding: 40px;
   text-align: center;
   background-color: #f5f5f5;
   border-radius: 8px;
   border: 2px dashed #ddd;
 }
 
-.no-history p {
+/* Ключевые концепции */
+.key-concepts {
+  margin-top: 40px;
+}
+
+.concepts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.concept-card {
+  padding: 20px;
+  background-color: #f5f0e6;
+  border-radius: 8px;
+  border: 1px solid #e8d4b2;
+}
+
+.concept-card h4 {
+  color: #8b7355;
+  margin-top: 0;
+}
+
+.concept-card p {
   background-color: transparent !important;
-  padding: 5px 0 !important;
+  padding: 10px 0 !important;
   margin: 0 !important;
   border: none !important;
   box-shadow: none !important;
-  color: #999 !important;
-  font-style: italic;
+  color: #5d4037 !important;
+  font-size: 14px !important;
 }
 
-.clear-history-btn {
-  background-color: #f5f5f5;
-  color: #5d4037;
-  padding: 10px 20px;
-  border: 1px solid #ddd;
+.concept-card code {
+  display: block;
+  background-color: white;
+  padding: 10px;
   border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.3s;
-  margin-top: 15px;
-}
-
-.clear-history-btn:hover {
-  background-color: #e0e0e0;
-  transform: translateY(-2px);
-}
-
-/* Вспомогательные методы */
-.getColorCode: function(color) {
-  const colorMap = {
-    'Коричневый': '#8B4513',
-    'Бежевый': '#F5F5DC',
-    'Черный': '#000000',
-    'Бордовый': '#800000',
-    'Синий': '#0000FF'
-  };
-  return colorMap[color] || '#CCCCCC';
+  font-family: 'Courier New', monospace;
+  color: #a0522d;
+  margin-top: 10px;
+  border: 1px solid #e8d4b2;
 }
 
 /* Общие стили для explanation */
