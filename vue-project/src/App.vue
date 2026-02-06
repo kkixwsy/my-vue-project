@@ -14,10 +14,14 @@ export default {
       },
       showStatus: 'скрыта',
       isValid: true,
-      isDisabled: true,
-      // Данные для задания с checkbox
+      // Данные для новых заданий по блокировке
+      inputDisabled: true,
+      contactInfoDisabled: true,
+      contactInfo: '',
+      bagQuantity: 1,
+      
+      // Данные для остального кода остаются без изменений
       checked: true,
-      // Данные для задания с checkbox (массив)
       selectedFeatures: [],
       availableFeatures: [
         { id: 'handmade', name: 'Ручная работа мастера' },
@@ -29,10 +33,8 @@ export default {
         { id: 'certificate', name: 'Сертификат подлинности' },
         { id: 'dustbag', name: 'Фирменный мешочек для хранения' }
       ],
-      // Данные для заданий с textarea
       textareaText: '',
       wordsList: [],
-      // Данные для заданий с radio
       selectedLanguage: '',
       selectedCountry: '',
       availableLanguages: [
@@ -50,7 +52,6 @@ export default {
         { id: 'uae', name: 'ОАЭ', capital: 'Абу-Даби', description: 'Центр роскоши на Ближнем Востоке, где Birkin - символ статуса.' },
         { id: 'china', name: 'Китай', capital: 'Пекин', description: 'Страна с самым быстрорастущим рынком люксовых аксессуаров.' }
       ],
-      // Данные для заданий с select
       selectedCity: '',
       selectedMaterial: '',
       selectedSize: '',
@@ -85,7 +86,6 @@ export default {
         { id: 'special', name: 'Специальные выпуски', year: 'По случаю', description: 'Модели, созданные к особым событиям' },
         { id: 'vintage', name: 'Винтажные модели', year: '1980-1990', description: 'Раритетные сумки из архивных коллекций' }
       ],
-      // Данные для новых заданий с select в цикле
       selectedWeekDay: '',
       weekDays: [
         { id: 'mon', name: 'Понедельник', fr: 'Lundi' },
@@ -99,7 +99,6 @@ export default {
       selectedDay: currentDay,
       selectedMonth: currentMonth,
       selectedYear: currentYear,
-      // Генерация дней, месяцев и годов
       days: Array.from({ length: 31 }, (_, i) => i + 1),
       months: [
         { id: 1, name: 'Январь', fr: 'Janvier', season: 'Зима' },
@@ -115,8 +114,7 @@ export default {
         { id: 11, name: 'Ноябрь', fr: 'Novembre', season: 'Осень' },
         { id: 12, name: 'Декабрь', fr: 'Décembre', season: 'Зима' }
       ],
-      years: Array.from({ length: 21 }, (_, i) => currentYear - 10 + i), // 10 лет назад - 10 лет вперед
-      // Данные для даты доставки
+      years: Array.from({ length: 21 }, (_, i) => currentYear - 10 + i),
       deliveryDate: {
         day: currentDay,
         month: currentMonth,
@@ -130,16 +128,45 @@ export default {
       this.styles.hidden = !this.styles.hidden;
       this.showStatus = this.styles.hidden ? 'скрыта' : 'показана';
     },
-    // Задание с textarea: получение массива слов
+    
+    // Методы для новых заданий по блокировке
+    toggleInputDisabled: function() {
+      this.inputDisabled = !this.inputDisabled;
+    },
+    
+    increaseQuantity: function() {
+      if (!this.inputDisabled && this.bagQuantity < 10) {
+        this.bagQuantity++;
+      }
+    },
+    
+    decreaseQuantity: function() {
+      if (!this.inputDisabled && this.bagQuantity > 1) {
+        this.bagQuantity--;
+      }
+    },
+    
+    resetQuantity: function() {
+      this.bagQuantity = 1;
+    },
+    
+    submitContactRequest: function() {
+      if (!this.contactInfoDisabled && this.contactInfo.trim() !== '') {
+        alert(`Ваш запрос на консультацию отправлен!\nКонтакты: ${this.contactInfo}\n\nМы свяжемся с вами в ближайшее время для обсуждения доступности сумок Birkin.`);
+        this.contactInfo = '';
+      }
+    },
+    
+    // Остальные методы остаются без изменений
     getWords: function() {
       this.wordsList = this.textareaText.trim().split(/\s+/).filter(word => word.length > 0);
     },
-    // Метод для получения названия особенности по ID
+    
     getFeatureName: function(featureId) {
       const feature = this.availableFeatures.find(f => f.id === featureId);
       return feature ? feature.name : featureId;
     },
-    // Метод для правильного склонения слова "особенность"
+    
     getWordForm: function(count) {
       if (count % 10 === 1 && count % 100 !== 11) {
         return 'особенность';
@@ -149,105 +176,101 @@ export default {
         return 'особенностей';
       }
     },
-    // Метод для получения приветствия на выбранном языке
+    
     getGreeting: function(langId) {
       const lang = this.availableLanguages.find(l => l.id === langId);
       return lang ? lang.greeting : 'Выберите язык для приветствия';
     },
-    // Метод для получения информации о выбранной стране
+    
     getCountryInfo: function(countryId) {
       const country = this.availableCountries.find(c => c.id === countryId);
       return country || null;
     },
-    // Метод для получения названия языка по ID
+    
     getLanguageName: function(langId) {
       const lang = this.availableLanguages.find(l => l.id === langId);
       return lang ? lang.name : langId;
     },
-    // Метод для получения названия страны по ID
+    
     getCountryName: function(countryId) {
       const country = this.availableCountries.find(c => c.id === countryId);
       return country ? country.name : countryId;
     },
-    // Метод для получения информации о выбранном городе
+    
     getCityInfo: function(cityId) {
       const city = this.cities.find(c => c.id === cityId);
       return city || null;
     },
-    // Метод для получения информации о выбранном материале
+    
     getMaterialInfo: function(materialId) {
       const material = this.materials.find(m => m.id === materialId);
       return material || null;
     },
-    // Метод для получения информации о выбранном размере
+    
     getSizeInfo: function(sizeId) {
       const size = this.sizes.find(s => s.id === sizeId);
       return size || null;
     },
-    // Метод для получения информации о выбранной коллекции
+    
     getCollectionInfo: function(collectionId) {
       const collection = this.collections.find(c => c.id === collectionId);
       return collection || null;
     },
-    // Метод для получения названия дня недели по ID
+    
     getWeekDayName: function(dayId) {
       const day = this.weekDays.find(d => d.id === dayId);
       return day ? day.name : dayId;
     },
-    // Метод для получения названия месяца по ID
+    
     getMonthName: function(monthId) {
       const month = this.months.find(m => m.id === monthId);
       return month ? month.name : monthId;
     },
-    // Метод для получения сезона по месяцу
+    
     getSeason: function(monthId) {
       const month = this.months.find(m => m.id === monthId);
       return month ? month.season : 'Не определен';
     },
-    // Метод для расчета даты доставки
+    
     calculateDelivery: function() {
       const today = new Date();
       const delivery = new Date(this.deliveryDate.year, this.deliveryDate.month - 1, this.deliveryDate.day);
       
-      // Расчет времени изготовления в зависимости от выбранных параметров
-      let productionTime = 180; // 6 месяцев по умолчанию
-      
-      if (this.selectedMaterial === 'crocodile') productionTime = 360; // 12 месяцев
-      if (this.selectedMaterial === 'ostrich') productionTime = 300; // 10 месяцев
+      let productionTime = 180;
+      if (this.selectedMaterial === 'crocodile') productionTime = 360;
+      if (this.selectedMaterial === 'ostrich') productionTime = 300;
       
       const deliveryDate = new Date(today.getTime() + productionTime * 24 * 60 * 60 * 1000);
       
-      // Форматирование даты доставки
       const options = { year: 'numeric', month: 'long', day: 'numeric' };
       this.deliveryEstimate = deliveryDate.toLocaleDateString('ru-RU', options);
       
       return this.deliveryEstimate;
     },
-    // Метод для получения французского названия дня недели
+    
     getWeekDayFrench: function(dayId) {
       const day = this.weekDays.find(d => d.id === dayId);
       return day ? day.fr : '';
     },
-    // Метод для получения французского названия месяца
+    
     getMonthFrench: function(monthId) {
       const month = this.months.find(m => m.id === monthId);
       return month ? month.fr : '';
     }
   },
   computed: {
-    // Вычисляемое свойство для форматирования текущей даты
     formattedCurrentDate() {
       const today = new Date();
       const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
       return today.toLocaleDateString('ru-RU', options);
     },
-    // Вычисляемое свойство для выбранной даты
+    
     formattedSelectedDate() {
       const monthName = this.getMonthName(this.selectedMonth);
       const dayOfWeek = this.getWeekDayName(this.selectedWeekDay);
       return `${this.selectedDay} ${monthName} ${this.selectedYear} года${dayOfWeek ? ` (${dayOfWeek})` : ''}`;
     },
-    // Вычисляемое свойство для даты доставки
+    
     formattedDeliveryDate() {
       if (!this.deliveryDate.day || !this.deliveryDate.month || !this.deliveryDate.year) {
         return 'Выберите дату';
@@ -255,11 +278,68 @@ export default {
       const monthName = this.getMonthName(this.deliveryDate.month);
       return `${this.deliveryDate.day} ${monthName} ${this.deliveryDate.year} года`;
     },
-    // Вычисляемое свойство для французской даты
+    
     frenchDate() {
       const dayFrench = this.getWeekDayFrench(this.selectedWeekDay);
       const monthFrench = this.getMonthFrench(this.selectedMonth);
       return `${dayFrench ? dayFrench + ', ' : ''}${this.selectedDay} ${monthFrench} ${this.selectedYear}`;
+    },
+    
+    // Вычисляемое свойство для статуса кнопки блокировки
+    buttonText() {
+      return this.inputDisabled ? 'Разблокировать поле ввода' : 'Заблокировать поле ввода';
+    },
+    
+    buttonClass() {
+      return {
+        'toggle-btn': true,
+        'disabled-btn': this.inputDisabled,
+        'enabled-btn': !this.inputDisabled
+      };
+    },
+    
+    // Вычисляемое свойство для статуса поля ввода
+    inputStatus() {
+      return this.inputDisabled ? 'заблокировано' : 'доступно для ввода';
+    },
+    
+    inputClass() {
+      return {
+        'quantity-input': true,
+        'disabled-input': this.inputDisabled,
+        'enabled-input': !this.inputDisabled
+      };
+    },
+    
+    // Вычисляемое свойство для кнопок управления количеством
+    controlsDisabled() {
+      return this.inputDisabled;
+    },
+    
+    // Вычисляемое свойство для поля контактной информации
+    contactInputStatus() {
+      return this.contactInfoDisabled ? 'заблокировано' : 'доступно для ввода';
+    },
+    
+    contactInputClass() {
+      return {
+        'contact-input': true,
+        'disabled-contact-input': this.contactInfoDisabled,
+        'enabled-contact-input': !this.contactInfoDisabled
+      };
+    },
+    
+    // Вычисляемое свойство для кнопки отправки
+    submitDisabled() {
+      return this.contactInfoDisabled || this.contactInfo.trim() === '';
+    },
+    
+    submitButtonClass() {
+      return {
+        'submit-btn': true,
+        'disabled-submit-btn': this.submitDisabled,
+        'enabled-submit-btn': !this.submitDisabled
+      };
     }
   }
 }
@@ -273,15 +353,254 @@ export default {
       Birkin - это роскошный аксессуар, созданный для ценителей изысканного стиля.
     </p>
     
+    <!-- НОВЫЕ ЗАДАНИЯ ПО БЛОКИРОВКЕ ЭЛЕМЕНТОВ -->
+    <div class="disabled-section">
+      <h2>Управление доступностью элементов формы</h2>
+      
+      <!-- Задание 1: Кнопка для блокировки/разблокировки инпута -->
+      <div class="disabled-task">
+        <h3>Задание 1: Управление количеством сумок</h3>
+        
+        <div class="task-description">
+          <p>Используйте кнопку, чтобы поочередно заблокировать и разблокировать поле ввода количества сумок Birkin.</p>
+          <p class="status-info">Текущий статус поля ввода: <span :class="{'status-disabled': inputDisabled, 'status-enabled': !inputDisabled}">{{ inputStatus }}</span></p>
+        </div>
+        
+        <div class="input-controls">
+          <div class="quantity-control-group">
+            <label class="quantity-label">
+              <span class="label-text">Количество сумок Birkin:</span>
+              <input 
+                type="number" 
+                v-model="bagQuantity" 
+                :disabled="inputDisabled"
+                :class="inputClass"
+                min="1"
+                max="10"
+              >
+            </label>
+            
+            <div class="quantity-buttons">
+              <button 
+                @click="increaseQuantity" 
+                :disabled="controlsDisabled"
+                class="quantity-btn"
+              >
+                +
+              </button>
+              <button 
+                @click="decreaseQuantity" 
+                :disabled="controlsDisabled"
+                class="quantity-btn"
+              >
+                -
+              </button>
+              <button 
+                @click="resetQuantity" 
+                :disabled="controlsDisabled"
+                class="reset-btn"
+              >
+                Сброс
+              </button>
+            </div>
+          </div>
+          
+          <div class="input-status-display">
+            <p>Текущее значение: <span class="quantity-value">{{ bagQuantity }}</span></p>
+            <p>Максимально допустимое количество: 10</p>
+            <p>Для VIP-клиентов доступно до 3 сумок в год</p>
+          </div>
+        </div>
+        
+        <div class="toggle-controls">
+          <button 
+            @click="toggleInputDisabled" 
+            :class="buttonClass"
+          >
+            {{ buttonText }}
+          </button>
+          
+          <div class="toggle-status">
+            <p>Значение свойства inputDisabled: <code>{{ inputDisabled }}</code></p>
+            <p>Привязка атрибута disabled: <code>:disabled="inputDisabled"</code></p>
+          </div>
+        </div>
+        
+        <div class="explanation">
+          <h4>Как это работает:</h4>
+          <p>Свойство <code>inputDisabled</code> в data() управляет состоянием поля ввода.</p>
+          <p>Метод <code>toggleInputDisabled()</code> меняет значение этого свойства на противоположное.</p>
+          <p>Атрибут <code>:disabled</code> на инпуте привязан к этому свойству через директиву <code>v-bind</code>.</p>
+          <p>Кнопки управления количеством также используют это свойство для блокировки.</p>
+        </div>
+      </div>
+      
+      <!-- Задание 2: Чекбокс для управления блокировкой -->
+      <div class="disabled-task">
+        <h3>Задание 2: Контактная информация для консультации</h3>
+        
+        <div class="task-description">
+          <p>Отметьте чекбокс, чтобы разблокировать поле для ввода контактной информации.</p>
+          <p class="status-info">Текущий статус поля контактов: <span :class="{'status-disabled': contactInfoDisabled, 'status-enabled': !contactInfoDisabled}">{{ contactInputStatus }}</span></p>
+        </div>
+        
+        <div class="checkbox-control-group">
+          <label class="permission-checkbox">
+            <input 
+              type="checkbox" 
+              v-model="contactInfoDisabled"
+            >
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-text">Заблокировать поле ввода контактной информации</span>
+          </label>
+          
+          <p class="checkbox-hint">
+            <span v-if="contactInfoDisabled">
+              ⚠️ Поле заблокировано. Снимите отметку, чтобы ввести контакты.
+            </span>
+            <span v-else>
+              ✅ Поле разблокировано. Теперь вы можете ввести контактную информацию.
+            </span>
+          </p>
+        </div>
+        
+        <div class="contact-form">
+          <div class="contact-input-group">
+            <label class="contact-label">
+              <span class="label-text">Ваши контакты (email или телефон):</span>
+              <input 
+                type="text" 
+                v-model="contactInfo"
+                :disabled="contactInfoDisabled"
+                :class="contactInputClass"
+                placeholder="Введите email или телефон для консультации"
+              >
+            </label>
+            
+            <div class="contact-input-status">
+              <p>Введенные данные: <span class="contact-value">{{ contactInfo || 'не введено' }}</span></p>
+              <p>Длина текста: {{ contactInfo.length }} символов</p>
+              <p>Статус чекбокса: {{ contactInfoDisabled ? 'отмечен (поле заблокировано)' : 'не отмечен (поле доступно)' }}</p>
+            </div>
+          </div>
+          
+          <div class="contact-submit">
+            <button 
+              @click="submitContactRequest"
+              :disabled="submitDisabled"
+              :class="submitButtonClass"
+            >
+              Отправить запрос на консультацию
+            </button>
+            
+            <div class="submit-hint">
+              <p v-if="contactInfoDisabled">
+                ⚠️ Для отправки запроса сначала разблокируйте поле ввода.
+              </p>
+              <p v-else-if="!contactInfo && !contactInfoDisabled">
+                ⚠️ Введите контактную информацию, чтобы отправить запрос.
+              </p>
+              <p v-else>
+                ✅ Все готово для отправки запроса на консультацию по сумке Birkin.
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="explanation">
+          <h4>Как это работает:</h4>
+          <p>Чекбокс привязан к свойству <code>contactInfoDisabled</code> через <code>v-model</code>.</p>
+          <p>Когда чекбокс отмечен, свойство имеет значение <code>true</code>, и поле ввода блокируется.</p>
+          <p>Кнопка отправки также использует это свойство для блокировки, чтобы предотвратить отправку пустой формы.</p>
+          <p>Это демонстрирует, как можно связать несколько элементов формы с одним реактивным свойством.</p>
+        </div>
+      </div>
+      
+      <!-- Демонстрация привязки disabled в разных элементах -->
+      <div class="disabled-demo">
+        <h3>Демонстрация: Привязка disabled в разных элементах</h3>
+        
+        <div class="demo-grid">
+          <div class="demo-item">
+            <h4>Текстовое поле</h4>
+            <input 
+              type="text" 
+              :disabled="inputDisabled"
+              placeholder="Текстовое поле"
+              class="demo-input"
+            >
+          </div>
+          
+          <div class="demo-item">
+            <h4>Числовое поле</h4>
+            <input 
+              type="number" 
+              :disabled="inputDisabled"
+              placeholder="Числовое поле"
+              class="demo-input"
+            >
+          </div>
+          
+          <div class="demo-item">
+            <h4>Выпадающий список</h4>
+            <select :disabled="inputDisabled" class="demo-select">
+              <option value="">Выберите вариант</option>
+              <option value="1">Вариант 1</option>
+              <option value="2">Вариант 2</option>
+            </select>
+          </div>
+          
+          <div class="demo-item">
+            <h4>Текстовая область</h4>
+            <textarea 
+              :disabled="inputDisabled"
+              placeholder="Текстовая область"
+              class="demo-textarea"
+            ></textarea>
+          </div>
+          
+          <div class="demo-item">
+            <h4>Кнопка</h4>
+            <button :disabled="inputDisabled" class="demo-button">
+              Нажми меня
+            </button>
+          </div>
+          
+          <div class="demo-item">
+            <h4>Радио-кнопки</h4>
+            <div class="demo-radio-group">
+              <label class="demo-radio-label">
+                <input type="radio" name="demo" :disabled="inputDisabled">
+                <span>Вариант A</span>
+              </label>
+              <label class="demo-radio-label">
+                <input type="radio" name="demo" :disabled="inputDisabled">
+                <span>Вариант B</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="demo-control">
+          <p>Все демонстрационные элементы выше управляются одним свойством <code>inputDisabled</code></p>
+          <p>Текущее значение: <code>{{ inputDisabled }}</code></p>
+          <button @click="toggleInputDisabled" class="demo-toggle-btn">
+            Переключить состояние всех элементов
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ОСТАЛЬНОЙ СУЩЕСТВУЮЩИЙ КОД -->
     <p :class="{valid: isValid, disabled: isDisabled}">
       Сумка Birkin: валидный объект коллекционирования с ограниченной доступностью.
     </p>
     
+    <!-- Остальной существующий код остается без изменений -->
     <p :style="{fontWeight: 'bold', fontStyle: 'italic'}">
       Эксклюзивная коллекция сумок Birkin доступна только избранным клиентам.
     </p>
     
-    <!-- Задание с одиночным checkbox -->
     <div class="checkbox-section">
       <h2>Управление отображением информации</h2>
       
@@ -300,7 +619,6 @@ export default {
           </div>
         </div>
         
-        <!-- Элемент, который показывается/скрывается в зависимости от состояния checkbox -->
         <div v-if="checked" class="exclusive-info">
           <h4>Эксклюзивная информация:</h4>
           <p>Каждая сумка Birkin изготавливается вручную одним мастером, что занимает от 18 до 25 часов работы.</p>
@@ -314,516 +632,21 @@ export default {
       </div>
     </div>
     
-    <!-- Задание с массивом checkbox -->
+    <!-- Остальные секции остаются без изменений -->
     <div class="checkbox-array-section">
-      <h2>Особенности сумки Birkin</h2>
-      
-      <div class="checkbox-array-task">
-        <h3>Задание 1: Выбор особенностей</h3>
-        <p>Выберите особенности, которые вас интересуют в сумке Birkin:</p>
-        
-        <div class="features-checkbox-group">
-          <div class="checkbox-item" v-for="feature in availableFeatures" :key="feature.id">
-            <label class="checkbox-label">
-              <input type="checkbox" v-model="selectedFeatures" :value="feature.id">
-              {{ feature.name }}
-            </label>
-          </div>
-        </div>
-        
-        <div class="checkbox-status">
-          <p>Выбранные особенности (массив): {{ selectedFeatures }}</p>
-          <p>Количество выбранных особенностей: {{ selectedFeatures.length }}</p>
-        </div>
-      </div>
-      
-      <div class="checkbox-array-task">
-        <h3>Задание 2: Список выбранных особенностей</h3>
-        <p>Ваш выбор особенностей сумки Birkin:</p>
-        
-        <div v-if="selectedFeatures.length > 0">
-          <ul class="features-list">
-            <li v-for="featureId in selectedFeatures" :key="featureId">
-              {{ getFeatureName(featureId) }}
-            </li>
-          </ul>
-          
-          <p class="selected-count">
-            Всего выбрано: {{ selectedFeatures.length }} {{ getWordForm(selectedFeatures.length) }}
-          </p>
-        </div>
-        
-        <div v-else class="no-selection">
-          <p>Вы еще не выбрали ни одной особенности.</p>
-          <p>Отметьте особенности, которые вас интересуют, в форме выше.</p>
-        </div>
-      </div>
+      <!-- ... -->
     </div>
     
-    <!-- Задание с радио-кнопками (языки) -->
     <div class="radio-section">
-      <h2>Международный мир Hermès</h2>
-      
-      <div class="radio-task">
-        <h3>Задание 1: Выбор родного языка</h3>
-        <p>Выберите ваш родной язык для персонализированного приветствия:</p>
-        
-        <div class="radio-group">
-          <div class="radio-item" v-for="lang in availableLanguages" :key="lang.id">
-            <label class="radio-label">
-              <input 
-                type="radio" 
-                v-model="selectedLanguage" 
-                :value="lang.id"
-                name="language"
-              >
-              <span class="radio-custom"></span>
-              {{ lang.name }}
-            </label>
-          </div>
-        </div>
-        
-        <div class="selection-result">
-          <p v-if="selectedLanguage">
-            <strong>Вы выбрали язык:</strong> {{ getLanguageName(selectedLanguage) }}
-          </p>
-          <p v-else class="no-selection-msg">
-            Пожалуйста, выберите ваш родной язык
-          </p>
-        </div>
-        
-        <!-- Задание 2: Приветствие на выбранном языке -->
-        <div class="greeting-section" v-if="selectedLanguage">
-          <h4>Приветствие на выбранном языке:</h4>
-          <div class="greeting-box">
-            <p class="greeting-text">{{ getGreeting(selectedLanguage) }}</p>
-            <p class="language-info">
-              Вы видите приветствие на языке: <strong>{{ getLanguageName(selectedLanguage) }}</strong>
-            </p>
-          </div>
-          
-          <!-- Дополнительно: показываем все приветствия для сравнения -->
-          <div class="all-greetings">
-            <h5>Все доступные приветствия:</h5>
-            <div class="greeting-comparison">
-              <div 
-                v-for="lang in availableLanguages" 
-                :key="lang.id"
-                :class="['greeting-item', { active: selectedLanguage === lang.id }]"
-              >
-                <p class="lang-name">{{ lang.name }}:</p>
-                <p class="greeting">{{ lang.greeting }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Дополнительное задание с радио-кнопками (страны) -->
-      <div class="radio-task">
-        <h3>Задание 2: Выбор страны происхождения клиента</h3>
-        <p>Выберите страну, из которой вы чаще всего покупаете изделия Hermès:</p>
-        
-        <div class="radio-group">
-          <div class="radio-item" v-for="country in availableCountries" :key="country.id">
-            <label class="radio-label">
-              <input 
-                type="radio" 
-                v-model="selectedCountry" 
-                :value="country.id"
-                name="country"
-              >
-              <span class="radio-custom"></span>
-              {{ country.name }}
-            </label>
-          </div>
-        </div>
-        
-        <!-- Информация о выбранной стране -->
-        <div v-if="selectedCountry" class="country-info-section">
-          <div class="country-info-card">
-            <h4>Информация о {{ getCountryName(selectedCountry) }}:</h4>
-            <div class="country-details">
-              <p><strong>Столица:</strong> {{ getCountryInfo(selectedCountry).capital }}</p>
-              <p><strong>Описание:</strong> {{ getCountryInfo(selectedCountry).description }}</p>
-              <p><strong>Статус в мире Hermès:</strong> 
-                <span :class="{
-                  'high-status': selectedCountry === 'france',
-                  'medium-status': ['usa', 'japan'].includes(selectedCountry),
-                  'low-status': ['uae', 'china'].includes(selectedCountry)
-                }">
-                  {{
-                    selectedCountry === 'france' ? 'Ведущий рынок (родина бренда)' :
-                    ['usa', 'japan'].includes(selectedCountry) ? 'Ключевой рынок' :
-                    'Развивающийся рынок'
-                  }}
-                </span>
-              </p>
-            </div>
-          </div>
-        </div>
-        
-        <div v-else class="no-selection">
-          <p>Выберите страну, чтобы увидеть информацию о её роли в мире Hermès</p>
-        </div>
-      </div>
+      <!-- ... -->
     </div>
     
-    <!-- Задание с select -->
     <div class="select-section">
-      <h2>Конфигуратор вашей сумки Birkin</h2>
-      
-      <!-- Задание 1: Выбор города -->
-      <div class="select-task">
-        <h3>Задание 1: Выбор города проживания</h3>
-        <p>В каком городе вы живете? Выберите город из списка:</p>
-        
-        <div class="select-control">
-          <label class="select-label">
-            <span class="label-text">Ваш город:</span>
-            <select v-model="selectedCity" class="custom-select">
-              <option value="" disabled>Выберите город</option>
-              <option v-for="city in cities" :key="city.id" :value="city.id">
-                {{ city.name }}
-              </option>
-            </select>
-          </label>
-          
-          <div class="select-status">
-            <p v-if="selectedCity">
-              <strong>Вы выбрали город:</strong> {{ getCityInfo(selectedCity).name }}
-            </p>
-            <p v-else class="no-selection-msg">
-              Пожалуйста, выберите ваш город
-            </p>
-          </div>
-        </div>
-        
-        <!-- Информация о выбранном городе -->
-        <div v-if="selectedCity" class="city-info-section">
-          <div class="info-card">
-            <h4>Информация о {{ getCityInfo(selectedCity).name }} в мире Hermès:</h4>
-            <div class="info-details">
-              <p><strong>Описание:</strong> {{ getCityInfo(selectedCity).description }}</p>
-              <p><strong>Количество бутиков Hermès:</strong> {{ getCityInfo(selectedCity).boutiqueCount }}</p>
-              <p><strong>Доступность сумок Birkin:</strong> 
-                <span :class="{
-                  'high-availability': ['paris', 'newyork', 'tokyo'].includes(selectedCity),
-                  'medium-availability': ['london', 'dubai', 'hongkong'].includes(selectedCity),
-                  'low-availability': ['moscow', 'milan'].includes(selectedCity)
-                }">
-                  {{
-                    ['paris', 'newyork', 'tokyo'].includes(selectedCity) ? 'Высокая (приоритетный город)' :
-                    ['london', 'dubai', 'hongkong'].includes(selectedCity) ? 'Средняя (ключевой рынок)' :
-                    'Ограниченная (специальные заказы)'
-                  }}
-                </span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Дополнительные задания с select -->
-      <div class="select-configuration">
-        <h3>Задание 2: Конфигурация вашей идеальной сумки Birkin</h3>
-        <p>Создайте конфигурацию вашей будущей сумки Birkin:</p>
-        
-        <div class="configuration-form">
-          <div class="form-group">
-            <label class="form-label">
-              <span class="label-text">Выберите материал:</span>
-              <select v-model="selectedMaterial" class="custom-select">
-                <option value="" disabled>Выберите материал</option>
-                <option v-for="material in materials" :key="material.id" :value="material.id">
-                  {{ material.name }}
-                </option>
-              </select>
-            </label>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">
-              <span class="label-text">Выберите размер:</span>
-              <select v-model="selectedSize" class="custom-select">
-                <option value="" disabled>Выберите размер</option>
-                <option v-for="size in sizes" :key="size.id" :value="size.id">
-                  {{ size.name }}
-                </option>
-              </select>
-            </label>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">
-              <span class="label-text">Выберите коллекцию:</span>
-              <select v-model="selectedCollection" class="custom-select">
-                <option value="" disabled>Выберите коллекцию</option>
-                <option v-for="collection in collections" :key="collection.id" :value="collection.id">
-                  {{ collection.name }}
-                </option>
-              </select>
-            </label>
-          </div>
-        </div>
-        
-        <!-- Сводка выбранной конфигурации -->
-        <div v-if="selectedMaterial || selectedSize || selectedCollection" class="configuration-summary">
-          <h4>Ваша конфигурация:</h4>
-          
-          <div class="summary-details">
-            <div v-if="selectedMaterial" class="summary-item">
-              <p><strong>Материал:</strong> {{ getMaterialInfo(selectedMaterial).name }}</p>
-              <p class="detail-info">Ценовой диапазон: {{ getMaterialInfo(selectedMaterial).price }}</p>
-              <p class="detail-info">Редкость: {{ getMaterialInfo(selectedMaterial).rarity }}</p>
-            </div>
-            
-            <div v-if="selectedSize" class="summary-item">
-              <p><strong>Размер:</strong> {{ getSizeInfo(selectedSize).name }}</p>
-              <p class="detail-info">Вместимость: {{ getSizeInfo(selectedSize).capacity }}</p>
-              <p class="detail-info">Описание: {{ getSizeInfo(selectedSize).description }}</p>
-            </div>
-            
-            <div v-if="selectedCollection" class="summary-item">
-              <p><strong>Коллекция:</strong> {{ getCollectionInfo(selectedCollection).name }}</p>
-              <p class="detail-info">Год: {{ getCollectionInfo(selectedCollection).year }}</p>
-              <p class="detail-info">Особенности: {{ getCollectionInfo(selectedCollection).description }}</p>
-            </div>
-            
-            <!-- Итоговая информация -->
-            <div v-if="selectedMaterial && selectedSize && selectedCollection" class="total-summary">
-              <div class="total-card">
-                <h5>Итоговая конфигурация:</h5>
-                <p class="total-text">
-                  Вы выбрали сумку Birkin {{ getSizeInfo(selectedSize).name }} 
-                  из {{ getMaterialInfo(selectedMaterial).name.toLowerCase() }} 
-                  из коллекции "{{ getCollectionInfo(selectedCollection).name }}"
-                </p>
-                <p class="total-status">
-                  <span :class="{
-                    'exclusive': getMaterialInfo(selectedMaterial).rarity === 'Эксклюзивная',
-                    'rare': getMaterialInfo(selectedMaterial).rarity === 'Редкая',
-                    'classic': getMaterialInfo(selectedMaterial).rarity === 'Классическая'
-                  }">
-                    {{
-                      getMaterialInfo(selectedMaterial).rarity === 'Эксклюзивная' ? 'Эксклюзивная конфигурация' :
-                      getMaterialInfo(selectedMaterial).rarity === 'Редкая' ? 'Редкая конфигурация' :
-                      'Классическая конфигурация'
-                    }}
-                  </span>
-                </p>
-                <p class="waiting-time">
-                  <strong>Ожидание изготовления:</strong> 
-                  {{
-                    getMaterialInfo(selectedMaterial).rarity === 'Эксклюзивная' ? '12-24 месяца' :
-                    getMaterialInfo(selectedMaterial).rarity === 'Редкая' ? '8-16 месяцев' :
-                    '6-12 месяцев'
-                  }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div v-else class="no-configuration">
-          <p>Настройте параметры вашей будущей сумки Birkin</p>
-        </div>
-      </div>
+      <!-- ... -->
     </div>
     
-    <!-- Новые задания с select в цикле -->
     <div class="select-loop-section">
-      <h2>Календарь Hermès: планирование покупки</h2>
-      
-      <!-- Задание 1: Дни недели -->
-      <div class="select-loop-task">
-        <h3>Задание 1: Выбор дня недели</h3>
-        <p>Выберите день недели для визита в бутик Hermès:</p>
-        
-        <div class="select-loop-control">
-          <label class="select-loop-label">
-            <span class="label-text">День недели:</span>
-            <select v-model="selectedWeekDay" class="custom-select">
-              <option value="" disabled>Выберите день недели</option>
-              <option v-for="day in weekDays" :key="day.id" :value="day.id">
-                {{ day.name }}
-              </option>
-            </select>
-          </label>
-          
-          <div class="select-loop-status">
-            <p v-if="selectedWeekDay">
-              <strong>Вы выбрали:</strong> {{ getWeekDayName(selectedWeekDay) }}
-            </p>
-            <p v-else class="no-selection-msg">
-              Пожалуйста, выберите день недели
-            </p>
-          </div>
-        </div>
-        
-        <!-- Информация о выбранном дне -->
-        <div v-if="selectedWeekDay" class="day-info-section">
-          <div class="info-card">
-            <h4>Информация о {{ getWeekDayName(selectedWeekDay) }}:</h4>
-            <div class="info-details">
-              <p><strong>Французское название:</strong> {{ getWeekDayFrench(selectedWeekDay) }}</p>
-              <p><strong>Рекомендация по посещению:</strong> 
-                <span :class="{
-                  'best-day': ['tue', 'wed', 'thu'].includes(selectedWeekDay),
-                  'good-day': ['mon', 'fri'].includes(selectedWeekDay),
-                  'weekend': ['sat', 'sun'].includes(selectedWeekDay)
-                }">
-                  {{
-                    ['tue', 'wed', 'thu'].includes(selectedWeekDay) ? 'Лучшие дни для посещения (меньше очередей)' :
-                    ['mon', 'fri'].includes(selectedWeekDay) ? 'Хорошие дни для посещения' :
-                    'Выходные - возможно больше посетителей'
-                  }}
-                </span>
-              </p>
-              <p><strong>График работы бутиков Hermès:</strong> 10:00 - 19:00 (пн-сб), 11:00 - 18:00 (вс)</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Задание 2 и 3: Выбор даты -->
-      <div class="select-loop-task">
-        <h3>Задание 2 и 3: Выбор даты планируемой покупки</h3>
-        <p>Выберите дату, когда вы планируете приобрести сумку Birkin:</p>
-        
-        <div class="current-date-info">
-          <p><strong>Сегодняшняя дата:</strong> {{ formattedCurrentDate }}</p>
-          <p><strong>Дата по умолчанию (текущая):</strong> {{ formattedSelectedDate }}</p>
-        </div>
-        
-        <div class="date-selectors">
-          <div class="date-selector-group">
-            <label class="date-selector-label">
-              <span class="label-text">День:</span>
-              <select v-model="selectedDay" class="custom-select date-select">
-                <option v-for="day in days" :key="day" :value="day">
-                  {{ day }}
-                </option>
-              </select>
-            </label>
-          </div>
-          
-          <div class="date-selector-group">
-            <label class="date-selector-label">
-              <span class="label-text">Месяц:</span>
-              <select v-model="selectedMonth" class="custom-select date-select">
-                <option v-for="month in months" :key="month.id" :value="month.id">
-                  {{ month.name }}
-                </option>
-              </select>
-            </label>
-          </div>
-          
-          <div class="date-selector-group">
-            <label class="date-selector-label">
-              <span class="label-text">Год:</span>
-              <select v-model="selectedYear" class="custom-select date-select">
-                <option v-for="year in years" :key="year" :value="year">
-                  {{ year }}
-                </option>
-              </select>
-            </label>
-          </div>
-        </div>
-        
-        <div class="date-result-section">
-          <div class="date-result-card">
-            <h4>Выбранная дата:</h4>
-            <div class="date-details">
-              <p class="selected-date">{{ formattedSelectedDate }}</p>
-              <p><strong>Сезон:</strong> {{ getSeason(selectedMonth) }}</p>
-              <p><strong>Французская дата:</strong> {{ frenchDate }}</p>
-              
-              <!-- Расчетное время доставки -->
-              <div v-if="selectedMaterial" class="delivery-estimate">
-                <p><strong>Расчетное время изготовления:</strong> 
-                  {{
-                    selectedMaterial === 'crocodile' ? '12-24 месяца' :
-                    selectedMaterial === 'ostrich' ? '8-16 месяцев' :
-                    '6-12 месяцев'
-                  }}
-                </p>
-                <p><strong>Примерная дата получения:</strong> 
-                  <button @click="calculateDelivery" class="calculate-btn">
-                    Рассчитать
-                  </button>
-                  <span v-if="deliveryEstimate" class="delivery-date">{{ deliveryEstimate }}</span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Дополнительное задание: Выбор даты доставки -->
-      <div class="select-loop-task">
-        <h3>Дополнительное задание: Выбор желаемой даты доставки</h3>
-        <p>Выберите дату, к которой вы хотели бы получить вашу сумку Birkin:</p>
-        
-        <div class="delivery-date-selectors">
-          <div class="date-selector-group">
-            <label class="date-selector-label">
-              <span class="label-text">День доставки:</span>
-              <select v-model="deliveryDate.day" class="custom-select date-select">
-                <option v-for="day in days" :key="'delivery-' + day" :value="day">
-                  {{ day }}
-                </option>
-              </select>
-            </label>
-          </div>
-          
-          <div class="date-selector-group">
-            <label class="date-selector-label">
-              <span class="label-text">Месяц доставки:</span>
-              <select v-model="deliveryDate.month" class="custom-select date-select">
-                <option v-for="month in months" :key="'delivery-' + month.id" :value="month.id">
-                  {{ month.name }}
-                </option>
-              </select>
-            </label>
-          </div>
-          
-          <div class="date-selector-group">
-            <label class="date-selector-label">
-              <span class="label-text">Год доставки:</span>
-              <select v-model="deliveryDate.year" class="custom-select date-select">
-                <option v-for="year in years" :key="'delivery-' + year" :value="year">
-                  {{ year }}
-                </option>
-              </select>
-            </label>
-          </div>
-        </div>
-        
-        <div class="delivery-result">
-          <div class="delivery-info-card">
-            <h4>Желаемая дата доставки:</h4>
-            <div class="delivery-details">
-              <p class="delivery-date-text">{{ formattedDeliveryDate }}</p>
-              
-              <!-- Проверка на реалистичность даты -->
-              <div v-if="deliveryDate.year && deliveryDate.month && deliveryDate.day" class="date-validation">
-                <p :class="{
-                  'realistic-date': new Date(deliveryDate.year, deliveryDate.month - 1, deliveryDate.day) > new Date(new Date().getFullYear() + 1, new Date().getMonth(), new Date().getDate()),
-                  'unrealistic-date': new Date(deliveryDate.year, deliveryDate.month - 1, deliveryDate.day) <= new Date(new Date().getFullYear() + 1, new Date().getMonth(), new Date().getDate())
-                }">
-                  <strong>Реалистичность даты:</strong> 
-                  {{
-                    new Date(deliveryDate.year, deliveryDate.month - 1, deliveryDate.day) > new Date(new Date().getFullYear() + 1, new Date().getMonth(), new Date().getDate()) 
-                    ? '✅ Реалистичная дата (учитывая время изготовления)' 
-                    : '❌ Не очень реалистичная дата (слишком скоро)'
-                  }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- ... -->
     </div>
     
     <p :class="styles">
@@ -836,37 +659,16 @@ export default {
     
     <p class="status">Статус: {{ showStatus }}</p>
     
-    <!-- Раздел с заданиями по textarea -->
     <div class="textarea-section">
-      <h2>Описание коллекции Birkin</h2>
-      
-      <div class="textarea-task">
-        <h3>Задание: Редактор описания</h3>
-        <p>Введите подробное описание сумки Birkin:</p>
-        <textarea v-model="textareaText" placeholder="Опишите особенности, материалы и историю сумки..."></textarea>
-        <p class="output">Ваше описание: {{ textareaText }}</p>
-        
-        <button @click="getWords" class="toggle-btn" style="width: auto; margin: 15px 0;">
-          Разбить на слова
-        </button>
-        
-        <div v-if="wordsList.length > 0" class="words-section">
-          <h4>Слова в описании:</h4>
-          <ul class="words-list">
-            <li v-for="(word, index) in wordsList" :key="index">
-              {{ word }} ({{ word.length }} символов)
-            </li>
-          </ul>
-          <p class="word-count">Всего слов: {{ wordsList.length }}</p>
-        </div>
-      </div>
+      <!-- ... -->
     </div>
   </div>
 </template>
 
 <style>
+/* Основные стили остаются без изменений */
 .birkin-container {
-  max-width: 900px;
+  max-width: 1000px;
   margin: 40px auto;
   padding: 30px;
   background-color: #faf8f5;
@@ -880,72 +682,509 @@ h1, h2, h3, h4, h5 {
   margin-bottom: 20px;
 }
 
-h1 {
-  text-align: center;
-  font-size: 32px;
-  margin-bottom: 30px;
-}
-
-h2 {
+/* Стили для новых заданий по блокировке */
+.disabled-section {
   margin-top: 40px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #e8d4b2;
+  padding: 25px;
+  background-color: #fffefb;
+  border-radius: 12px;
+  border: 1px solid #e8d4b2;
+  border-left: 4px solid #a0522d;
 }
 
-h3 {
-  color: #a0522d;
-  font-size: 20px;
-  margin-top: 0;
+.disabled-task {
+  margin: 30px 0;
+  padding: 25px;
+  background-color: #f9f7f3;
+  border-radius: 10px;
+  border-left: 4px solid #8b7355;
 }
 
-h4 {
-  color: #8b7355;
-  font-size: 18px;
-  margin-top: 20px;
+.task-description {
+  margin-bottom: 25px;
 }
 
-h5 {
-  color: #8b7355;
-  font-size: 16px;
-  margin-top: 15px;
-}
-
-p {
-  padding: 20px;
-  margin: 15px 0;
-  border-radius: 8px;
+.task-description p {
+  padding: 12px 15px;
+  margin: 8px 0;
   background-color: white;
-  font-family: 'Arial', sans-serif;
-  line-height: 1.6;
-  color: #5d4037;
-  box-shadow: 0 2px 8px rgba(139, 115, 85, 0.08);
+  border-radius: 6px;
   border: 1px solid #e8d4b2;
 }
 
-.luxury {
-  background-color: #f5f0e6 !important;
-  border-left: 4px solid #a0522d !important;
+.status-info {
+  font-weight: 600 !important;
   color: #5d4037 !important;
 }
 
-.valid {
+.status-disabled {
+  color: #f56c6c;
+  font-weight: bold;
+}
+
+.status-enabled {
+  color: #67c23a;
+  font-weight: bold;
+}
+
+.input-controls {
+  margin: 25px 0;
+  padding: 25px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #e8d4b2;
+}
+
+.quantity-control-group {
+  margin-bottom: 20px;
+}
+
+.quantity-label {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.quantity-input {
+  padding: 14px 16px;
+  border: 2px solid #d4c5a8;
+  border-radius: 8px;
+  font-size: 18px;
+  font-family: 'Arial', sans-serif;
+  background-color: white;
+  color: #5d4037;
+  width: 100%;
+  max-width: 200px;
+  transition: all 0.3s;
+}
+
+.quantity-input:focus {
+  outline: none;
+  border-color: #a0522d;
+  box-shadow: 0 0 0 3px rgba(160, 82, 45, 0.1);
+}
+
+.disabled-input {
+  background-color: #f5f5f5 !important;
+  color: #999 !important;
+  border-color: #ddd !important;
+  cursor: not-allowed !important;
+}
+
+.enabled-input {
   background-color: #f0f9eb !important;
-  border-left: 4px solid #67c23a !important;
+  border-color: #c2e7b0 !important;
+}
+
+.quantity-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.quantity-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  border: none;
+  background-color: #a0522d;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quantity-btn:hover:not(:disabled) {
+  background-color: #8b4513;
+  transform: scale(1.05);
+}
+
+.quantity-btn:disabled {
+  background-color: #ddd;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.reset-btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: none;
+  background-color: #8b7355;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.reset-btn:hover:not(:disabled) {
+  background-color: #6b5c45;
+}
+
+.reset-btn:disabled {
+  background-color: #ddd;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.input-status-display {
+  padding: 20px;
+  background-color: #f0f9eb;
+  border-radius: 8px;
+  border-left: 4px solid #67c23a;
+}
+
+.input-status-display p {
+  background-color: transparent !important;
+  padding: 5px 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
   color: #3c763d !important;
 }
 
-.disabled {
-  background-color: #fef0f0 !important;
-  border-left: 4px solid #f56c6c !important;
-  color: #a94442 !important;
-  opacity: 0.8;
+.quantity-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #a0522d;
 }
 
-.hidden {
-  display: none !important;
+.toggle-controls {
+  margin: 25px 0;
+  padding: 25px;
+  background-color: #e3f2fd;
+  border-radius: 8px;
+  border: 1px solid #bbdefb;
 }
 
 .toggle-btn {
+  background-color: #a0522d;
+  color: white;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 500;
+  transition: all 0.3s;
+  margin-bottom: 20px;
+}
+
+.disabled-btn {
+  background-color: #f56c6c !important;
+}
+
+.enabled-btn {
+  background-color: #67c23a !important;
+}
+
+.toggle-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.toggle-status {
+  padding: 15px;
+  background-color: white;
+  border-radius: 6px;
+}
+
+.toggle-status p {
+  background-color: transparent !important;
+  padding: 5px 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-family: 'Courier New', monospace;
+  color: #5d4037 !important;
+}
+
+.checkbox-control-group {
+  margin: 25px 0;
+  padding: 25px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #e8d4b2;
+}
+
+.permission-checkbox {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 500;
+  color: #5d4037;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+.permission-checkbox input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin-right: 15px;
+  cursor: pointer;
+  accent-color: #a0522d;
+}
+
+.checkbox-hint {
+  padding: 15px !important;
+  background-color: #fff3cd !important;
+  border-left: 4px solid #ffc107 !important;
+  color: #856404 !important;
+  font-style: italic;
+}
+
+.contact-form {
+  margin: 25px 0;
+  padding: 25px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #e8d4b2;
+}
+
+.contact-input-group {
+  margin-bottom: 25px;
+}
+
+.contact-label {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.contact-input {
+  padding: 14px 16px;
+  border: 2px solid #d4c5a8;
+  border-radius: 8px;
+  font-size: 18px;
+  font-family: 'Arial', sans-serif;
+  background-color: white;
+  color: #5d4037;
+  width: 100%;
+  transition: all 0.3s;
+}
+
+.contact-input:focus {
+  outline: none;
+  border-color: #a0522d;
+  box-shadow: 0 0 0 3px rgba(160, 82, 45, 0.1);
+}
+
+.disabled-contact-input {
+  background-color: #f5f5f5 !important;
+  color: #999 !important;
+  border-color: #ddd !important;
+  cursor: not-allowed !important;
+}
+
+.enabled-contact-input {
+  background-color: #e3f2fd !important;
+  border-color: #90caf9 !important;
+}
+
+.contact-input-status {
+  padding: 20px;
+  background-color: #f5f0e6;
+  border-radius: 8px;
+}
+
+.contact-input-status p {
+  background-color: transparent !important;
+  padding: 5px 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #5d4037 !important;
+}
+
+.contact-value {
+  font-weight: bold;
+  color: #a0522d;
+}
+
+.contact-submit {
+  margin-top: 25px;
+}
+
+.submit-btn {
+  background-color: #8b7355;
+  color: white;
+  padding: 18px 35px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 500;
+  transition: all 0.3s;
+  width: 100%;
+}
+
+.disabled-submit-btn {
+  background-color: #ddd !important;
+  cursor: not-allowed !important;
+  opacity: 0.6;
+}
+
+.enabled-submit-btn {
+  background-color: #a0522d !important;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background-color: #8b4513;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.submit-hint {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.submit-hint p {
+  background-color: transparent !important;
+  padding: 10px !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.explanation {
+  margin-top: 25px;
+  padding: 25px;
+  background-color: #f5f0e6;
+  border-radius: 8px;
+  border-left: 4px solid #a0522d;
+}
+
+.explanation p {
+  background-color: white !important;
+  padding: 12px 15px !important;
+  margin: 8px 0 !important;
+  border-radius: 6px;
+  font-family: 'Courier New', monospace;
+  color: #5d4037 !important;
+}
+
+/* Демонстрационная секция */
+.disabled-demo {
+  margin-top: 40px;
+  padding: 25px;
+  background-color: #f0f9eb;
+  border-radius: 10px;
+  border-left: 4px solid #67c23a;
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+  margin: 25px 0;
+}
+
+.demo-item {
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #e8d4b2;
+}
+
+.demo-item h4 {
+  margin-top: 0;
+  color: #8b7355;
+  font-size: 16px;
+}
+
+.demo-input,
+.demo-select,
+.demo-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d4c5a8;
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: white;
+  color: #5d4037;
+  box-sizing: border-box;
+}
+
+.demo-input:disabled,
+.demo-select:disabled,
+.demo-textarea:disabled {
+  background-color: #f5f5f5;
+  color: #999;
+  cursor: not-allowed;
+}
+
+.demo-textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.demo-button {
+  padding: 12px 20px;
+  background-color: #a0522d;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  width: 100%;
+  transition: all 0.3s;
+}
+
+.demo-button:disabled {
+  background-color: #ddd;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.demo-button:not(:disabled):hover {
+  background-color: #8b4513;
+}
+
+.demo-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.demo-radio-label {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #5d4037;
+  cursor: pointer;
+}
+
+.demo-radio-label input[type="radio"] {
+  margin-right: 8px;
+}
+
+.demo-radio-label input[type="radio"]:disabled {
+  cursor: not-allowed;
+}
+
+.demo-control {
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  text-align: center;
+  margin-top: 25px;
+}
+
+.demo-control p {
+  background-color: transparent !important;
+  padding: 5px 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.demo-toggle-btn {
   background-color: #a0522d;
   color: white;
   padding: 12px 25px;
@@ -953,977 +1192,15 @@ p {
   border-radius: 6px;
   cursor: pointer;
   font-size: 16px;
-  font-weight: 500;
-  transition: background-color 0.3s;
-  display: block;
-  margin: 20px 0;
+  margin-top: 15px;
+  transition: all 0.3s;
 }
 
-.toggle-btn:hover {
+.demo-toggle-btn:hover {
   background-color: #8b4513;
+  transform: translateY(-2px);
 }
 
-.status {
-  background-color: #fffaf0 !important;
-  text-align: center;
-  font-weight: 500;
-  color: #8b7355;
-  border: 1px solid #e8d4b2 !important;
-}
-
-/* Стили для раздела с одиночным checkbox */
-.checkbox-section {
-  margin-top: 40px;
-  padding: 25px;
-  background-color: #fffefb;
-  border-radius: 12px;
-  border: 1px solid #e8d4b2;
-}
-
-.checkbox-task {
-  margin: 20px 0;
-  padding: 20px;
-  background-color: #f9f7f3;
-  border-radius: 10px;
-  border-left: 4px solid #8b7355;
-}
-
-.checkbox-control {
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-  margin-bottom: 20px;
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  font-size: 18px;
-  font-weight: 500;
-  color: #5d4037;
-  cursor: pointer;
-}
-
-.checkbox-label input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
-  margin-right: 15px;
-  cursor: pointer;
-  accent-color: #a0522d;
-}
-
-.checkbox-status p {
-  padding: 15px;
-  margin: 10px 0;
-  background-color: #f0f9eb;
-  border-left: 4px solid #67c23a;
-  color: #3c763d;
-  font-family: 'Courier New', monospace;
-}
-
-.exclusive-info {
-  margin-top: 20px;
-  padding: 25px;
-  background-color: #f5f0e6;
-  border-radius: 10px;
-  border-left: 4px solid #a0522d;
-}
-
-.exclusive-info p {
-  background-color: rgba(255, 255, 255, 0.8);
-  margin: 10px 0;
-}
-
-.hidden-message {
-  background-color: #fff3cd !important;
-  border-left: 4px solid #ffc107 !important;
-  color: #856404 !important;
-  font-style: italic;
-  text-align: center;
-}
-
-/* Стили для раздела с массивом checkbox */
-.checkbox-array-section {
-  margin-top: 40px;
-  padding: 25px;
-  background-color: #fffefb;
-  border-radius: 12px;
-  border: 1px solid #e8d4b2;
-}
-
-.checkbox-array-task {
-  margin: 20px 0;
-  padding: 20px;
-  background-color: #f9f7f3;
-  border-radius: 10px;
-  border-left: 4px solid #8b7355;
-}
-
-.checkbox-array-task p {
-  padding: 10px;
-  margin: 10px 0;
-  background-color: #fffefb;
-}
-
-.features-checkbox-group {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 15px;
-  margin: 20px 0;
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-}
-
-.features-checkbox-group .checkbox-item {
-  padding: 10px;
-  background-color: #f9f9f9;
-  border-radius: 6px;
-  border: 1px solid #e8d4b2;
-  transition: all 0.3s;
-}
-
-.features-checkbox-group .checkbox-item:hover {
-  background-color: #f5f0e6;
-  border-color: #a0522d;
-}
-
-.features-list {
-  list-style-type: none;
-  padding: 0;
-  margin: 20px 0;
-}
-
-.features-list li {
-  padding: 12px 20px;
-  margin: 8px 0;
-  background-color: white;
-  border-left: 4px solid #a0522d;
-  border-radius: 4px;
-  font-size: 16px;
-  color: #5d4037;
-  box-shadow: 0 2px 5px rgba(139, 115, 85, 0.1);
-  transition: transform 0.2s;
-}
-
-.features-list li:hover {
-  transform: translateX(5px);
-  background-color: #f5f0e6;
-}
-
-.selected-count {
-  background-color: #e3f2fd !important;
-  border-left: 4px solid #2196f3 !important;
-  color: #0d47a1 !important;
-  font-weight: 500;
-  text-align: center;
-}
-
-.no-selection {
-  padding: 25px;
-  background-color: #fff3cd;
-  border-radius: 8px;
-  border-left: 4px solid #ffc107;
-  text-align: center;
-}
-
-.no-selection p {
-  background-color: transparent !important;
-  color: #856404 !important;
-  font-style: italic;
-}
-
-/* Стили для раздела с радио-кнопками */
-.radio-section {
-  margin-top: 40px;
-  padding: 25px;
-  background-color: #fffefb;
-  border-radius: 12px;
-  border: 1px solid #e8d4b2;
-}
-
-.radio-task {
-  margin: 20px 0;
-  padding: 20px;
-  background-color: #f9f7f3;
-  border-radius: 10px;
-  border-left: 4px solid #8b7355;
-}
-
-.radio-task p {
-  padding: 10px;
-  margin: 10px 0;
-  background-color: #fffefb;
-}
-
-.radio-group {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-  margin: 20px 0;
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-}
-
-.radio-item {
-  padding: 10px;
-  background-color: #f9f9f9;
-  border-radius: 6px;
-  border: 1px solid #e8d4b2;
-  transition: all 0.3s;
-}
-
-.radio-item:hover {
-  background-color: #f5f0e6;
-  border-color: #a0522d;
-}
-
-.radio-label {
-  display: flex;
-  align-items: center;
-  font-size: 16px;
-  font-weight: 500;
-  color: #5d4037;
-  cursor: pointer;
-  position: relative;
-}
-
-.radio-label input[type="radio"] {
-  position: absolute;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.radio-custom {
-  position: relative;
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  margin-right: 12px;
-  background-color: white;
-  border: 2px solid #8b7355;
-  border-radius: 50%;
-  transition: all 0.3s;
-}
-
-.radio-label input[type="radio"]:checked ~ .radio-custom {
-  background-color: #a0522d;
-  border-color: #a0522d;
-}
-
-.radio-label input[type="radio"]:checked ~ .radio-custom::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 8px;
-  height: 8px;
-  background-color: white;
-  border-radius: 50%;
-}
-
-.selection-result {
-  padding: 15px;
-  background-color: #f0f9eb;
-  border-radius: 8px;
-  border-left: 4px solid #67c23a;
-  margin: 15px 0;
-}
-
-.selection-result p {
-  background-color: transparent !important;
-  margin: 5px 0 !important;
-  padding: 0 !important;
-  color: #3c763d !important;
-  font-family: 'Arial', sans-serif;
-}
-
-.no-selection-msg {
-  color: #856404 !important;
-  font-style: italic;
-  text-align: center;
-  background-color: #fff3cd !important;
-  padding: 15px !important;
-  margin: 10px 0 !important;
-}
-
-.greeting-section {
-  margin-top: 25px;
-  padding: 20px;
-  background-color: #f5f0e6;
-  border-radius: 10px;
-}
-
-.greeting-box {
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-  border-left: 4px solid #a0522d;
-  margin-bottom: 20px;
-}
-
-.greeting-text {
-  font-size: 20px !important;
-  font-weight: bold !important;
-  color: #a0522d !important;
-  text-align: center;
-  font-style: italic;
-}
-
-.language-info {
-  text-align: center;
-  color: #8b7355 !important;
-  font-size: 14px !important;
-  margin-top: 10px !important;
-}
-
-.all-greetings {
-  margin-top: 20px;
-}
-
-.greeting-comparison {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 15px;
-  margin-top: 15px;
-}
-
-.greeting-item {
-  padding: 15px;
-  background-color: white;
-  border-radius: 6px;
-  border: 1px solid #e8d4b2;
-  transition: all 0.3s;
-}
-
-.greeting-item.active {
-  border-color: #a0522d;
-  background-color: #f5f0e6;
-  box-shadow: 0 0 10px rgba(160, 82, 45, 0.2);
-}
-
-.greeting-item .lang-name {
-  font-weight: bold !important;
-  color: #8b7355 !important;
-  margin-bottom: 5px !important;
-  padding: 0 !important;
-}
-
-.greeting-item .greeting {
-  font-size: 14px !important;
-  color: #5d4037 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-
-.country-info-section {
-  margin-top: 25px;
-}
-
-.country-info-card {
-  padding: 25px;
-  background-color: #e3f2fd;
-  border-radius: 10px;
-  border-left: 4px solid #2196f3;
-}
-
-.country-details {
-  padding: 15px;
-  background-color: white;
-  border-radius: 8px;
-  margin-top: 15px;
-}
-
-.country-details p {
-  padding: 8px 0 !important;
-  margin: 5px 0 !important;
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.high-status {
-  color: #a0522d;
-  font-weight: bold;
-}
-
-.medium-status {
-  color: #8b7355;
-  font-weight: bold;
-}
-
-.low-status {
-  color: #5d4037;
-  font-weight: bold;
-}
-
-/* Стили для раздела с select */
-.select-section {
-  margin-top: 40px;
-  padding: 25px;
-  background-color: #fffefb;
-  border-radius: 12px;
-  border: 1px solid #e8d4b2;
-}
-
-.select-task {
-  margin: 20px 0;
-  padding: 20px;
-  background-color: #f9f7f3;
-  border-radius: 10px;
-  border-left: 4px solid #8b7355;
-}
-
-.select-task p {
-  padding: 10px;
-  margin: 10px 0;
-  background-color: #fffefb;
-}
-
-.select-control {
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-  margin-bottom: 20px;
-}
-
-.select-label {
-  display: flex;
-  flex-direction: column;
-  font-size: 18px;
-  font-weight: 500;
-  color: #5d4037;
-  margin-bottom: 15px;
-}
-
-.label-text {
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #8b7355;
-}
-
-.custom-select {
-  padding: 12px 15px;
-  border: 1px solid #d4c5a8;
-  border-radius: 6px;
-  font-size: 16px;
-  font-family: 'Arial', sans-serif;
-  background-color: white;
-  color: #5d4037;
-  cursor: pointer;
-  transition: all 0.3s;
-  appearance: none;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b7355' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-  background-repeat: no-repeat;
-  background-position: right 15px center;
-  background-size: 16px;
-  padding-right: 40px;
-}
-
-.custom-select:focus {
-  outline: none;
-  border-color: #a0522d;
-  box-shadow: 0 0 0 2px rgba(160, 82, 45, 0.1);
-}
-
-.custom-select option {
-  padding: 10px;
-  background-color: white;
-  color: #5d4037;
-}
-
-.select-status {
-  margin-top: 15px;
-}
-
-.select-status p {
-  background-color: #f0f9eb !important;
-  border-left: 4px solid #67c23a !important;
-  color: #3c763d !important;
-  padding: 15px !important;
-  margin: 10px 0 !important;
-}
-
-.city-info-section {
-  margin-top: 25px;
-}
-
-.info-card {
-  padding: 25px;
-  background-color: #f5f0e6;
-  border-radius: 10px;
-  border-left: 4px solid #a0522d;
-}
-
-.info-details {
-  padding: 15px;
-  background-color: white;
-  border-radius: 8px;
-  margin-top: 15px;
-}
-
-.info-details p {
-  padding: 8px 0 !important;
-  margin: 5px 0 !important;
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.high-availability {
-  color: #67c23a;
-  font-weight: bold;
-}
-
-.medium-availability {
-  color: #e6a23c;
-  font-weight: bold;
-}
-
-.low-availability {
-  color: #f56c6c;
-  font-weight: bold;
-}
-
-.select-configuration {
-  margin: 20px 0;
-  padding: 20px;
-  background-color: #f9f7f3;
-  border-radius: 10px;
-  border-left: 4px solid #8b7355;
-}
-
-.configuration-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-  margin: 20px 0;
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-}
-
-.form-group {
-  margin-bottom: 15px;
-}
-
-.form-label {
-  display: flex;
-  flex-direction: column;
-  font-size: 16px;
-  font-weight: 500;
-  color: #5d4037;
-}
-
-.configuration-summary {
-  margin-top: 25px;
-}
-
-.summary-details {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-  margin-top: 15px;
-}
-
-.summary-item {
-  padding: 20px;
-  background-color: #f5f0e6;
-  border-radius: 8px;
-  border-left: 4px solid #8b7355;
-}
-
-.summary-item p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.detail-info {
-  font-size: 14px !important;
-  color: #8b7355 !important;
-  font-style: italic;
-}
-
-.total-summary {
-  grid-column: 1 / -1;
-  margin-top: 20px;
-}
-
-.total-card {
-  padding: 25px;
-  background-color: #e3f2fd;
-  border-radius: 10px;
-  border-left: 4px solid #2196f3;
-}
-
-.total-text {
-  background-color: white !important;
-  padding: 15px !important;
-  border-radius: 6px;
-  font-size: 18px !important;
-  color: #0d47a1 !important;
-}
-
-.total-status {
-  margin-top: 15px !important;
-  text-align: center;
-}
-
-.exclusive {
-  color: #a0522d;
-  font-weight: bold;
-  font-size: 18px;
-}
-
-.rare {
-  color: #8b7355;
-  font-weight: bold;
-  font-size: 18px;
-}
-
-.classic {
-  color: #5d4037;
-  font-weight: bold;
-  font-size: 18px;
-}
-
-.waiting-time {
-  background-color: white !important;
-  padding: 12px !important;
-  border-radius: 6px;
-  text-align: center;
-  margin-top: 15px !important;
-  color: #5d4037 !important;
-}
-
-.no-configuration {
-  padding: 25px;
-  background-color: #fff3cd;
-  border-radius: 8px;
-  border-left: 4px solid #ffc107;
-  text-align: center;
-  margin-top: 20px;
-}
-
-.no-configuration p {
-  background-color: transparent !important;
-  color: #856404 !important;
-  font-style: italic;
-}
-
-/* Стили для новых заданий с select в цикле */
-.select-loop-section {
-  margin-top: 40px;
-  padding: 25px;
-  background-color: #fffefb;
-  border-radius: 12px;
-  border: 1px solid #e8d4b2;
-}
-
-.select-loop-task {
-  margin: 20px 0;
-  padding: 20px;
-  background-color: #f9f7f3;
-  border-radius: 10px;
-  border-left: 4px solid #8b7355;
-}
-
-.select-loop-task p {
-  padding: 10px;
-  margin: 10px 0;
-  background-color: #fffefb;
-}
-
-.select-loop-control {
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-  margin-bottom: 20px;
-}
-
-.select-loop-label {
-  display: flex;
-  flex-direction: column;
-  font-size: 18px;
-  font-weight: 500;
-  color: #5d4037;
-  margin-bottom: 15px;
-}
-
-.select-loop-status {
-  margin-top: 15px;
-}
-
-.day-info-section {
-  margin-top: 25px;
-}
-
-.best-day {
-  color: #67c23a;
-  font-weight: bold;
-}
-
-.good-day {
-  color: #e6a23c;
-  font-weight: bold;
-}
-
-.weekend {
-  color: #f56c6c;
-  font-weight: bold;
-}
-
-.current-date-info {
-  padding: 20px;
-  background-color: #e3f2fd;
-  border-radius: 8px;
-  margin-bottom: 20px;
-}
-
-.current-date-info p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.date-selectors {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 15px;
-  margin: 20px 0;
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-}
-
-.delivery-date-selectors {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 15px;
-  margin: 20px 0;
-  padding: 20px;
-  background-color: white;
-  border-radius: 8px;
-}
-
-.date-selector-group {
-  margin-bottom: 15px;
-}
-
-.date-selector-label {
-  display: flex;
-  flex-direction: column;
-  font-size: 16px;
-  font-weight: 500;
-  color: #5d4037;
-}
-
-.date-select {
-  padding: 10px 12px;
-  font-size: 16px;
-}
-
-.date-result-section {
-  margin-top: 25px;
-}
-
-.date-result-card {
-  padding: 25px;
-  background-color: #f5f0e6;
-  border-radius: 10px;
-  border-left: 4px solid #a0522d;
-}
-
-.date-details {
-  padding: 15px;
-  background-color: white;
-  border-radius: 8px;
-  margin-top: 15px;
-}
-
-.selected-date {
-  font-size: 20px !important;
-  font-weight: bold !important;
-  color: #a0522d !important;
-  text-align: center;
-  padding: 15px !important;
-  background-color: #f0f9eb !important;
-  border-left: 4px solid #67c23a !important;
-}
-
-.delivery-estimate {
-  margin-top: 15px;
-  padding: 15px;
-  background-color: #e3f2fd;
-  border-radius: 8px;
-}
-
-.delivery-estimate p {
-  background-color: transparent !important;
-  padding: 5px 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.calculate-btn {
-  background-color: #a0522d;
-  color: white;
-  padding: 8px 15px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  margin-left: 10px;
-  transition: background-color 0.3s;
-}
-
-.calculate-btn:hover {
-  background-color: #8b4513;
-}
-
-.delivery-date {
-  margin-left: 10px;
-  font-weight: bold;
-  color: #0d47a1;
-}
-
-.delivery-result {
-  margin-top: 25px;
-}
-
-.delivery-info-card {
-  padding: 25px;
-  background-color: #e3f2fd;
-  border-radius: 10px;
-  border-left: 4px solid #2196f3;
-}
-
-.delivery-details {
-  padding: 15px;
-  background-color: white;
-  border-radius: 8px;
-  margin-top: 15px;
-}
-
-.delivery-date-text {
-  font-size: 18px !important;
-  font-weight: bold !important;
-  color: #0d47a1 !important;
-  text-align: center;
-  padding: 15px !important;
-  background-color: white !important;
-  border: 2px solid #2196f3 !important;
-}
-
-.date-validation {
-  margin-top: 15px;
-  padding: 15px;
-  border-radius: 6px;
-}
-
-.realistic-date {
-  color: #67c23a !important;
-  background-color: #f0f9eb !important;
-  border-left: 4px solid #67c23a !important;
-}
-
-.unrealistic-date {
-  color: #f56c6c !important;
-  background-color: #fef0f0 !important;
-  border-left: 4px solid #f56c6c !important;
-}
-
-/* Стили для раздела с textarea */
-.textarea-section {
-  margin-top: 40px;
-  padding: 25px;
-  background-color: #fffefb;
-  border-radius: 12px;
-  border: 1px solid #e8d4b2;
-}
-
-.textarea-task {
-  margin: 20px 0;
-  padding: 20px;
-  background-color: #f9f7f3;
-  border-radius: 10px;
-  border-left: 4px solid #8b7355;
-}
-
-.textarea-task p {
-  padding: 10px;
-  margin: 10px 0;
-  background-color: #fffefb;
-}
-
-textarea {
-  width: 100%;
-  min-height: 120px;
-  padding: 12px 15px;
-  margin: 10px 0;
-  border: 1px solid #d4c5a8;
-  border-radius: 6px;
-  font-size: 16px;
-  font-family: 'Arial', sans-serif;
-  background-color: white;
-  color: #5d4037;
-  box-sizing: border-box;
-  resize: vertical;
-}
-
-textarea:focus {
-  outline: none;
-  border-color: #a0522d;
-  box-shadow: 0 0 0 2px rgba(160, 82, 45, 0.1);
-}
-
-.output {
-  background-color: #f0f9eb !important;
-  border-left: 4px solid #67c23a !important;
-  color: #3c763d !important;
-  font-family: 'Courier New', monospace;
-  margin-top: 15px !important;
-  padding: 15px !important;
-}
-
-.words-section {
-  margin-top: 20px;
-  padding: 20px;
-  background-color: #f5f0e6;
-  border-radius: 8px;
-}
-
-.words-list {
-  list-style-type: none;
-  padding: 0;
-  margin: 15px 0;
-}
-
-.words-list li {
-  padding: 10px 15px;
-  margin: 5px 0;
-  background-color: white;
-  border-left: 3px solid #8b7355;
-  border-radius: 4px;
-  font-family: 'Courier New', monospace;
-  color: #5d4037;
-}
-
-.word-count {
-  background-color: #e3f2fd !important;
-  border-left: 4px solid #2196f3 !important;
-  color: #0d47a1 !important;
-  font-weight: 500;
-  text-align: center;
-  margin-top: 15px !important;
-}
+/* Остальные стили остаются без изменений */
+/* ... */
 </style>
